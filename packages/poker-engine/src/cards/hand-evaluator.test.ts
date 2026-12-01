@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateHand,
+  evaluateMadeHandTier,
   compareEvaluations,
   decideOutcome,
   handRankName,
@@ -275,9 +276,9 @@ describe("非法输入", () => {
   });
 
   it("多于 7 张抛 InvalidHandCountError", () => {
-    expect(() =>
-      evaluateHand(cards(["5c", "6d", "7h", "8s", "9h", "Ts", "Jh", "Qd"])),
-    ).toThrow(InvalidHandCountError);
+    expect(() => evaluateHand(cards(["5c", "6d", "7h", "8s", "9h", "Ts", "Jh", "Qd"]))).toThrow(
+      InvalidHandCountError,
+    );
   });
 
   it("存在重复牌抛 DuplicateCardError", () => {
@@ -303,5 +304,31 @@ describe("非法输入", () => {
         parseCard("5h"),
       ]),
     ).toThrow(InvalidCardError);
+  });
+});
+
+describe("TEX-69 10 级实时成牌档位 evaluateMadeHandTier", () => {
+  it("底牌不足 2 张返回 null", () => {
+    expect(evaluateMadeHandTier([], [])).toBeNull();
+    expect(evaluateMadeHandTier(cards(["As"]), [])).toBeNull();
+  });
+
+  it("翻牌前区分口袋对（9 = 一对）与散牌（10 = 高牌）", () => {
+    expect(evaluateMadeHandTier(cards(["Td", "Tc"]), [])).toBe(9);
+    expect(evaluateMadeHandTier(cards(["As", "Kd"]), [])).toBe(10);
+  });
+
+  it("完整映射 1..10 全部十级牌型（区分皇家同花顺 1 与普通/最小同花顺 2）", () => {
+    expect(evaluateMadeHandTier(cards(["As", "Ks"]), cards(["Qs", "Js", "Ts"]))).toBe(1);
+    expect(evaluateMadeHandTier(cards(["9h", "8h"]), cards(["7h", "6h", "5h"]))).toBe(2);
+    expect(evaluateMadeHandTier(cards(["Ah", "2h"]), cards(["3h", "4h", "5h"]))).toBe(2);
+    expect(evaluateMadeHandTier(cards(["As", "Ah"]), cards(["Ad", "Ac", "Ks"]))).toBe(3);
+    expect(evaluateMadeHandTier(cards(["7c", "7d"]), cards(["7s", "Td", "Tc"]))).toBe(4);
+    expect(evaluateMadeHandTier(cards(["Ad", "Jd"]), cards(["9d", "6d", "2d"]))).toBe(5);
+    expect(evaluateMadeHandTier(cards(["9c", "8d"]), cards(["7h", "6s", "5c"]))).toBe(6);
+    expect(evaluateMadeHandTier(cards(["Qs", "Qh"]), cards(["Qd", "8c", "4s"]))).toBe(7);
+    expect(evaluateMadeHandTier(cards(["Td", "7c"]), cards(["Tc", "7d", "As"]))).toBe(8);
+    expect(evaluateMadeHandTier(cards(["Td", "Ac"]), cards(["Ts", "8h", "3d"]))).toBe(9);
+    expect(evaluateMadeHandTier(cards(["As", "Kd"]), cards(["Td", "7c", "2s"]))).toBe(10);
   });
 });

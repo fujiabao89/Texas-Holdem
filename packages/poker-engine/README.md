@@ -6,7 +6,7 @@
 
 ## 当前实现范围（TEX-14 + TEX-15）
 
-在 TEX-13 的 `src/cards/`（牌、牌堆、随机源、七选五评估）之上实现**单局 No-Limit Hold'em 手牌引擎（TEX-14）与单桌 Freezeout 锦标赛引擎（TEX-15）**：
+在 TEX-13 的 `src/cards/`（牌、牌堆、随机源、七选五评估及 TEX-69 供服务端本人投影使用的 10 级成牌档位 `evaluateMadeHandTier`）之上实现**单局 No-Limit Hold'em 手牌引擎（TEX-14）与单桌 Freezeout 锦标赛引擎（TEX-15）**：
 
 - `src/model/` —— 领域类型层（纯类型、零依赖，打破 engine↔rules 循环依赖）：`Street`/`HandPhase`/`ActionType`/`ActionSource`、`PlayerAction`、`LegalActions`、`PlayerState`、`Pot`/`PotAward`、`GameState`/`HandConfig`/`HandOutcome`。
 - `src/rules/` —— 盲注与行动顺序（`blinds`）、下注规则/最小加注/Short All-in 权重开/`LegalActions`（`betting`/`legal-actions`）、发公共牌（`street`）。

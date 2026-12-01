@@ -11,3 +11,5 @@ TEX-58：`common.ts` 的 `HandPhaseSchema` 新增 `"SHOWDOWN_DISPLAY"` 阶段；
 TEX-60：common.ts 提供 MonotonicMillisecondsSchema（非负有限安全范围内小数），区分客户端采样时间与服务端 epoch 整数时间。当前 PROTOCOL_VERSION 为 6；旧版本认证/消息明确拒绝。
 
 TEX-48：RoomSnapshotSchema 要求所有非 LOBBY 快照的 inviteCode=null；内部保留原码不影响公开投影。状态相关约束与拒绝路径由服务端 `lobby-lifecycle.test.ts` 结合共享 Schema 验证。
+
+TEX-69：`PlayerView` / `GameSnapshot` / `PlayerViewPatch` 新增向后兼容可选字段 `handNumber`（1 基锦标赛手数）与接收者隔离的 `viewer.currentHandTier`（1–10 级成牌档位）；Schema 校验禁止淘汰观战者或底牌不足两张的视图携带非空 `currentHandTier`，部分 Patch 清空底牌时同步归零。

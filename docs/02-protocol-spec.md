@@ -417,6 +417,8 @@ type GameSnapshot = {
   tournamentId: string;
   sequence: string;
   handId: string | null;
+  /** Optional 1-based tournament hand counter when projected by game-server (TEX-69). */
+  handNumber?: number | null;
   tournamentStatus: TournamentStatus;
   handPhase: HandPhase | null;
   blindLevel: { index: number; smallBlind: number; bigBlind: number; ante: number };
@@ -434,6 +436,8 @@ type GameSnapshot = {
     playerId: string;
     role: "PLAYER" | "ELIMINATED_SPECTATOR";
     holeCards: Card[];
+    /** Server-evaluated 1..10 made-hand tier for viewer's own visible cards (TEX-69). */
+    currentHandTier?: number | null;
     legalActions: LegalActions | null;
     timeBankRemainingMs: number;
   };
@@ -471,7 +475,7 @@ type ReconnectResult = {
 
 | 信息 | 可见性 |
 | --- | --- |
-| 未公开 Hole Cards | 仅牌的所属玩家本人可见；Fold 后未公开底牌继续保密 |
+| 未公开 Hole Cards 与 `viewer.currentHandTier` | 仅牌的所属玩家本人可见；Fold 后、底牌不足两张或手末均清空保密 |
 | 已通过 `PLAYER_REVEALED` 公开的 Hole Cards | 所有当前授权接收者可见 |
 | Deck 顺序 | 永不进入客户端或 AI |
 | Burn Card 牌面 | 只发送"发生 Burn"事件，**永不携带牌面** |

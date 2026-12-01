@@ -6,34 +6,80 @@ export const zhCN = {
     description: "与朋友共享一张私人德州牌桌。无需下载，邀请码入座，只玩模拟筹码。",
   },
   brand: {
-    name: "river & raise", tagline: "THE FRIENDS’ TABLE", homeLabel: "River & Raise 首页",
-    skipContent: "跳到主要内容", how: "如何开始", enter: "进入牌局", close: "关闭",
-    footer: "© 2026 River & Raise · 为每一次相聚发牌。", playMoney: "模拟筹码 · 无现金价值",
-    takeSeat: "TAKE YOUR SEAT", entryTitle: "今晚，你来开桌？", entryDescription: "创建你的私人牌桌，或者加入朋友的房间。",
-    createHint: "定好规则，等朋友入座", joinHint: "带上邀请码，找到牌友",
-    eyebrow: "A LITTLE POKER. A LOT OF GOOD COMPANY.", headlineFirst: "好牌，", headlineSecond: "不如", headlineAccent: "好牌友。",
-    introFirst: "把朋友约到同一张牌桌。", introSecond: "从第一手试探，到最后一张河牌。",
-    start: "开始一局", haveCode: "我有邀请码", noDownload: "无需下载", privateRoom: "私人房间", chipsOnly: "只玩模拟筹码", features: "游戏特点",
-    artLabel: "两张 A、牌背与绿色和橙色筹码的扑克牌插画", artNote: "Your seat is waiting.", artCaption: "GOOD HANDS. GREAT NIGHTS.",
+    name: "river & raise",
+    tagline: "THE FRIENDS’ TABLE",
+    homeLabel: "River & Raise 首页",
+    skipContent: "跳到主要内容",
+    how: "如何开始",
+    enter: "进入牌局",
+    close: "关闭",
+    footer: "© 2026 River & Raise · 为每一次相聚发牌。",
+    playMoney: "模拟筹码 · 无现金价值",
+    takeSeat: "TAKE YOUR SEAT",
+    entryTitle: "今晚，你来开桌？",
+    entryDescription: "创建你的私人牌桌，或者加入朋友的房间。",
+    createHint: "定好规则，等朋友入座",
+    joinHint: "带上邀请码，找到牌友",
+    eyebrow: "A LITTLE POKER. A LOT OF GOOD COMPANY.",
+    headlineFirst: "好牌，",
+    headlineSecond: "不如",
+    headlineAccent: "好牌友。",
+    introFirst: "把朋友约到同一张牌桌。",
+    introSecond: "从第一手试探，到最后一张河牌。",
+    start: "开始一局",
+    haveCode: "我有邀请码",
+    noDownload: "无需下载",
+    privateRoom: "私人房间",
+    chipsOnly: "只玩模拟筹码",
+    features: "游戏特点",
+    artLabel: "两张 A、牌背与绿色和橙色筹码的扑克牌插画",
+    artNote: "Your seat is waiting.",
+    artCaption: "GOOD HANDS. GREAT NIGHTS.",
     facts: {
-      people: {title: "2–10 位牌友", description: "朋友到齐，随时开桌"},
-      game: {title: "无限注德州扑克", description: "一张牌桌，一场锦标赛"},
-      private: {title: "你的私人主场", description: "一个邀请码，就能相聚"},
+      people: { title: "2–10 位牌友", description: "朋友到齐，随时开桌" },
+      game: { title: "无限注德州扑克", description: "一张牌桌，一场锦标赛" },
+      private: { title: "你的私人主场", description: "一个邀请码，就能相聚" },
     },
-    howFirst: "少一点准备，", howSecond: "多一点「再来一局」。", howDescription: "不管隔着一张桌子，还是一座城市。打开浏览器，把今晚留给牌友。",
+    howFirst: "少一点准备，",
+    howSecond: "多一点「再来一局」。",
+    howDescription: "不管隔着一张桌子，还是一座城市。打开浏览器，把今晚留给牌友。",
     steps: {
-      create: {title: "开一张自己的桌", description: "设置人数、筹码和盲注节奏。轻松小局，还是认真较量，由你决定。"},
-      invite: {title: "喊朋友来坐坐", description: "把邀请码发给朋友。选个昵称，找到座位，准备好就可以开始。"},
-      play: {title: "剩下的，交给这手牌", description: "跟注、加注，或等下一个机会。从翻牌到河牌，享受每一次选择。"},
+      create: {
+        title: "开一张自己的桌",
+        description: "设置人数、筹码和盲注节奏。轻松小局，还是认真较量，由你决定。",
+      },
+      invite: {
+        title: "喊朋友来坐坐",
+        description: "把邀请码发给朋友。选个昵称，找到座位，准备好就可以开始。",
+      },
+      play: {
+        title: "剩下的，交给这手牌",
+        description: "跟注、加注，或等下一个机会。从翻牌到河牌，享受每一次选择。",
+      },
     },
-    closing: "人齐了，好戏就开场。", closingAction: "叫上朋友，开一局",
-    createIntro: "你的牌桌，你的节奏。", createDescription: "先定好今晚的玩法，再把邀请码发给朋友。",
-    joinIntro: "留了个位置，等你来。", joinDescription: "带上朋友发来的邀请码，选个昵称就能入座。",
-    identity: "01 / 你的身份", tableConfig: "02 / 牌桌设置", rhythm: "03 / 行动节奏",
-    namePlaceholder: "朋友们怎么称呼你", codePlaceholder: "输入 6 位邀请码", codeHelp: "邀请码由 6 位大写字母或数字组成。",
-    readyHint: "选好座位，准备开始。", inviteHint: "把这个邀请码分享给你的牌友。", seatNumber: "座位 {number}",
-    seconds: "{value} 秒", unlimited: "不限时", off: "关闭", settingsIntro: "按你的节奏，享受每一手牌。",
-    resultIntro: "好牌局，值得回味。", lobbyKicker: "THE FRIENDS’ TABLE", settingsKicker: "MAKE YOURSELF AT HOME", resultKicker: "UNTIL THE NEXT HAND",
+    closing: "人齐了，好戏就开场。",
+    closingAction: "叫上朋友，开一局",
+    createIntro: "你的牌桌，你的节奏。",
+    createDescription: "先定好今晚的玩法，再把邀请码发给朋友。",
+    joinIntro: "留了个位置，等你来。",
+    joinDescription: "带上朋友发来的邀请码，选个昵称就能入座。",
+    identity: "01 / 你的身份",
+    tableConfig: "02 / 牌桌设置",
+    rhythm: "03 / 行动节奏",
+    namePlaceholder: "朋友们怎么称呼你",
+    codePlaceholder: "输入 6 位邀请码",
+    codeHelp: "邀请码由 6 位大写字母或数字组成。",
+    readyHint: "选好座位，准备开始。",
+    inviteHint: "把这个邀请码分享给你的牌友。",
+    seatNumber: "座位 {number}",
+    seconds: "{value} 秒",
+    unlimited: "不限时",
+    off: "关闭",
+    settingsIntro: "按你的节奏，享受每一手牌。",
+    resultIntro: "好牌局，值得回味。",
+    lobbyKicker: "THE FRIENDS’ TABLE",
+    settingsKicker: "MAKE YOURSELF AT HOME",
+    resultKicker: "UNTIL THE NEXT HAND",
   },
   navigation: {
     home: "首页",
@@ -126,7 +172,8 @@ export const zhCN = {
     motionLabel: "动态效果偏好",
     motionSystem: "跟随系统设置",
     motionReduce: "减少动画",
-    motionHelp: "减少动画时，牌局状态与文字提示仍会完整呈现，音效可独立设置。系统已开启减少动态效果时，本设置始终尊重系统偏好。",
+    motionHelp:
+      "减少动画时，牌局状态与文字提示仍会完整呈现，音效可独立设置。系统已开启减少动态效果时，本设置始终尊重系统偏好。",
     rulesTitle: "规则说明",
     rules: [
       "德州扑克是一场 2–10 人的淘汰制锦标赛：每人以相同的初始筹码开始，盲注按房间配置的盲注结构逐级上升，筹码输光的玩家被淘汰，坚持到最后的玩家获得冠军。",
@@ -276,7 +323,8 @@ export const zhCN = {
     exitPendingNotice: "退出处理中：本手将先安全结算，之后你会退出比赛。",
     withdrawnNotice: "你已退出比赛，本场剩余筹码已按规则处理。",
     sessionReplacedTitle: "此牌局已在其他设备打开",
-    sessionReplacedDescription: "当前页面已失去操作权限。你可以返回首页，或在此设备重新接管；重新接管会让另一设备失去操作权限。",
+    sessionReplacedDescription:
+      "当前页面已失去操作权限。你可以返回首页，或在此设备重新接管；重新接管会让另一设备失去操作权限。",
     takeOverHere: "在此设备重新接管",
     soundOn: "关闭音效",
     soundOff: "开启音效",
@@ -344,6 +392,66 @@ export const zhCN = {
       HEARTS: "红桃",
       SPADES: "黑桃",
     },
+    header: {
+      handNumber: "第 {number} 手",
+      handNumberCompact: "第{number}手",
+      blindsCompact: "{small}/{big}",
+      alive: "存活 {alive}/{total}",
+      historyShort: "记录",
+      rulesShort: "规则",
+      onlineShort: "在线",
+      reconnectingShort: "重连中…",
+      syncingShort: "同步中…",
+    },
+    bigBlindCount: "{count}BB",
+    chipRack: {
+      label: "比赛筹码堆",
+      myChips: "我的筹码",
+      myChipsAmount: "筹码 {amount}",
+      quickRaiseHint: "点筹码快捷加注",
+      emptyAllIn: "ALL-IN · 桌面无剩余筹码",
+      emptyEliminated: "已淘汰 · 无剩余筹码",
+      stackActionLabel: "{name} × {count} 枚（点击累加 +{value}）",
+      stackStaticLabel: "{name} × {count} 枚",
+      denoms: {
+        c5m: "红筹 5M",
+        c1m: "金筹 1M",
+        c500k: "青筹 500K",
+        c100k: "橙筹 100K",
+        c25k: "紫筹 25K",
+        c5k: "红筹 5,000",
+        c1k: "黄筹 1,000",
+        c500: "蓝筹 500",
+        c100: "黑筹 100",
+        c25: "绿筹 25",
+        c5: "橙筹 5",
+        c1: "白筹 1",
+      },
+    },
+    handLadder: {
+      title: "手牌大小排序",
+      compactTitle: "牌型",
+      mobileTab: "牌型排序",
+      currentPrefix: "当前：{name}",
+      currentTag: "当前",
+      referenceBadge: "10 级牌力",
+      expandLabel: "展开牌型名称",
+      collapseLabel: "收起为极简窄条",
+      closeDrawer: "收起 ›",
+      closeDrawerLabel: "收起手牌大小排序抽屉",
+      tiers: {
+        t1: { name: "皇家同花顺", en: "Royal Flush", desc: "同花色 A-K-Q-J-10，德州扑克最大牌型" },
+        t2: { name: "同花顺", en: "Straight Flush", desc: "五张同花色且连续点数的牌" },
+        t3: { name: "四条", en: "Four of a Kind", desc: "四张相同点数的牌加一张单牌" },
+        t4: { name: "葫芦", en: "Full House", desc: "三张同点数加一对不同点数" },
+        t5: { name: "同花", en: "Flush", desc: "五张花色相同但不连续的牌" },
+        t6: { name: "顺子", en: "Straight", desc: "五张点数连续但花色不完全相同" },
+        t7: { name: "三条", en: "Three of a Kind", desc: "三张相同点数加两张不配对单牌" },
+        t8: { name: "两对", en: "Two Pair", desc: "两组不同点数的对子加一张单牌" },
+        t9: { name: "一对", en: "One Pair", desc: "两张相同点数加三张不配对单牌" },
+        t10: { name: "高牌", en: "High Card", desc: "未组成以上任何牌型，比最大单牌点数" },
+      },
+    },
   },
   betting: {
     actions: "可用操作",
@@ -407,7 +515,9 @@ export type MessageKey = DotPath<typeof zhCN>;
 
 type DotPath<T, Prefix extends string = ""> = T extends string
   ? Prefix
-  : { [K in keyof T & string]: DotPath<T[K], `${Prefix}${Prefix extends "" ? "" : "."}${K}`> }[keyof T & string];
+  : {
+      [K in keyof T & string]: DotPath<T[K], `${Prefix}${Prefix extends "" ? "" : "."}${K}`>;
+    }[keyof T & string];
 
 /** Keys that resolve to a readonly string list (e.g. the static rule paragraphs). */
 export type MessageListKey = DotPathList<typeof zhCN>;
@@ -416,10 +526,17 @@ type DotPathList<T, Prefix extends string = ""> = T extends readonly string[]
   ? Prefix
   : T extends string
     ? never
-    : { [K in keyof T & string]: DotPathList<T[K], `${Prefix}${Prefix extends "" ? "" : "."}${K}`> }[keyof T & string];
+    : {
+        [K in keyof T & string]: DotPathList<T[K], `${Prefix}${Prefix extends "" ? "" : "."}${K}`>;
+      }[keyof T & string];
 
 function lookup(key: MessageKey): string {
-  return key.split(".").reduce<unknown>((value, segment) => (value as Record<string, unknown>)[segment], zhCN) as string;
+  return key
+    .split(".")
+    .reduce<unknown>(
+      (value, segment) => (value as Record<string, unknown>)[segment],
+      zhCN,
+    ) as string;
 }
 
 export function message(key: MessageKey): string {
@@ -427,7 +544,12 @@ export function message(key: MessageKey): string {
 }
 
 export function messageList(key: MessageListKey): readonly string[] {
-  return key.split(".").reduce<unknown>((value, segment) => (value as Record<string, unknown>)[segment], zhCN) as readonly string[];
+  return key
+    .split(".")
+    .reduce<unknown>(
+      (value, segment) => (value as Record<string, unknown>)[segment],
+      zhCN,
+    ) as readonly string[];
 }
 
 export function errorMessage(code: ErrorCode): string {
@@ -435,5 +557,8 @@ export function errorMessage(code: ErrorCode): string {
 }
 
 export function formatMessage(key: MessageKey, values: Record<string, string | number>): string {
-  return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), message(key));
+  return Object.entries(values).reduce(
+    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+    message(key),
+  );
 }

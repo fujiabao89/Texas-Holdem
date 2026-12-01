@@ -56,3 +56,5 @@ TEX-46 把牌桌页收敛为单一视口：站点页头之外的剩余高度交�
 TEX-60：传输层每连接 5 秒应用层校时，10 秒无回复重连；ProjectionStore 持有单调接收锚点与 RTT 安全余量。牌桌显示可提交剩余时间及校时/高延迟/时间不足提示，重连不续发行动时间。规格见 [05 §11.1](../../docs/05-frontend-spec.md)，验收见 [TEX-60](../../docs/03-engineering/TEX-60-acceptance.md)。
 
 TEX-49 完成赛果→重新开放筹备大厅→全员在线/入座/重新准备→独立开赛。结果页不再调用 startTournament；开局由 Lobby 负责，新比赛快照匹配后进入牌桌。邀请码按 LOBBY/IN_GAME/FINISHED/CLOSED 展示可邀请、暂时停用或永久失效；旧赛果与同场历史仍可访问。见 [前端规格 §6.4/§6.6](../../docs/05-frontend-spec.md) 与 [验收记录](../../docs/03-engineering/TEX-49-acceptance.md)。
+
+TEX-69 在单视口（TEX-46）不回归前提下升级牌桌视觉与交互：纯 CSS 微光聚光灯与棉纸纹理舞台背景、悬浮渐隐细线顶栏（居中实时赛况胶囊、右侧紧凑工具胶囊、低调绿点与琥珀断线告警胶囊）、左下角多档自动 Color-Up 的 3D 比赛实体筹码堆（硬上限 5 叠 × 7 枚、实时扣减与 `-金额` 飘字、遵守 `LegalActions` 的点击快捷加注）、右侧深绿鎏金 10 级手牌大小竖向排序条（外贴 `right-full` 把手、5 张示例牌浮层、手机 375px 右侧滑出 `<dialog>` 抽屉，仅消费服务端投影 `viewer.currentHandTier`），以及仅本人座位的双层象牙金铭牌与内嵌倒计时进度条。见 [牌桌说明](./src/features/poker-table/README.md) 与 [前端规格 §7.1](../../docs/05-frontend-spec.md)。
