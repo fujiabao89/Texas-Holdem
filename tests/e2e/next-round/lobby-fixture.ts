@@ -85,6 +85,7 @@ export function nextRoundFixture() {
         if (req.method() === "POST") { game = true; change({ status: "IN_GAME", activeTournamentId: "new-49", inviteCode: null }); }
         else if (body.operation.type === "REOPEN_LOBBY") change({ status: "LOBBY", inviteCode: "ABC234", players: room.players.map(p => ({ ...p, ready: false, pokerStatus: "ACTIVE" })) });
         else if (body.operation.type === "CHANGE_SEAT") change({ players: room.players.map(p => p.playerId === playerId ? { ...p, seat: body.operation.seat, ready: false } : p) });
+        else if (body.operation.type === "UPDATE_CONFIG") change({ config: body.operation.config });
         else if (body.operation.type === "KICK_PLAYER") change({ players: room.players.filter(p => p.playerId !== body.operation.targetPlayerId) });
         await route.fulfill({ json: { data: { roomSnapshot: room, ...(req.method() === "POST" ? { tournamentId: "new-49" } : {}) } } });
       });
