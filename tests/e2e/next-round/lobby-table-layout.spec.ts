@@ -135,12 +135,55 @@ for (const maxPlayers of [2, 6, 10] as const) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     if (maxPlayers === 10) {
+      const primaryButtons = await measureBoxes(page, ".lobby-dock-primary > button");
+      expect(primaryButtons).toHaveLength(2);
+      for (const button of primaryButtons) {
+        expect(button.width).toBeGreaterThanOrEqual(44);
+        expect(button.height).toBeGreaterThanOrEqual(44);
+      }
       expect(await scanAxeViolations(page, { minImpact: "serious" })).toEqual([]);
     }
   });
 }
 
-test("TEX-68 实体桌盘选座、离座、随机入座、准备筹码与折叠规则编辑", async ({ page }) => {
+test("TEX-68 过渡视口 10/10 满座全员准备零重叠零裁切", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const fixture = nextRoundFixture();
+  fixture.change({
+    status: "LOBBY",
+    inviteCode: "ABC234",
+    config: { ...fixture.snapshot().config, maxPlayers: 10 },
+    players: fullReadyPlayers(10),
+  });
+  await fixture.install(page);
+  await page.goto("/room/room-49");
+  await expect(page.locator(".lobby-ready-chip")).toHaveCount(10);
+
+  for (const width of [640, 641, 760, 761, 1119, 1120]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cards = await measureBoxes(page, ".lobby-seat-card");
+    const chips = await measureBoxes(page, ".lobby-ready-chip");
+    const [plaque] = await measureBoxes(page, ".lobby-plaque");
+    const [felt] = await measureBoxes(page, ".lobby-felt");
+    const [watermark] = await measureBoxes(page, ".lobby-felt-watermark");
+    const boxes = [...cards, ...chips];
+    const collisions = boxes.flatMap((box, index) =>
+      boxes.slice(index + 1).flatMap((other, offset) =>
+        overlaps(box, other) ? [[index, index + 1 + offset]] : []),
+    );
+    const plaqueCollisions = boxes.flatMap((box, index) => overlaps(box, plaque!) ? [index] : []);
+    expect.soft(plaqueCollisions, `Plaque overlap at ${width}px (felt ${felt!.width}px)`).toEqual([]);
+    expect.soft(collisions, `Seat or chip overlap at ${width}px`).toEqual([]);
+    expect.soft(boxes.some((box) => box.left < 0 || box.right > width), `Clipping at ${width}px`).toBe(false);
+    if (watermark!.width > 0) {
+      expect.soft(plaque!.bottom, `Plaque position at ${width}px`).toBeLessThanOrEqual(felt!.top);
+      expect.soft(boxes.some((box) => overlaps(box, watermark!)), `Watermark overlap at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test("TEX-68 实体桌盘选座、离座、随机入座、准备筹码与折叠规则编辑", async ({ page, diagnostics }) => {
+  diagnostics.allow(/^console error: Failed to load resource: the server responded with a status of 409 \(Conflict\)$/);
   await page.setViewportSize({ width: 1280, height: 800 });
   const fixture = nextRoundFixture();
   fixture.change({
@@ -153,23 +196,27 @@ test("TEX-68 实体桌盘选座、离座、随机入座、准备筹码与折叠�
     ],
   });
   await fixture.install(page);
-  await page.route(/\/api\/v1\/rooms\/room-49$/, async (route) => {
-    const body = route.request().postDataJSON();
-    if (body?.operation?.type === "UPDATE_CONFIG") {
-      fixture.change({ config: body.operation.config });
-      await route.fulfill({ json: { data: { roomSnapshot: fixture.snapshot() } } });
-      return;
-    }
-    await route.fallback();
-  });
   await page.goto("/room/room-49");
 
   // Structure card is read-only by default; host expands it with "编辑规则".
   await expect(page.getByRole("button", { name: "保存房间配置" })).toHaveCount(0);
   await page.getByRole("button", { name: "编辑规则" }).click();
-  await page.getByLabel("初始筹码").fill("2500");
-  await page.getByRole("button", { name: "保存房间配置" }).click();
-  await expect(page.locator(".lobby-structure-grid")).toContainText("2,500");
+  const startingStack = page.getByLabel("初始筹码");
+  const saveConfig = page.getByRole("button", { name: "保存房间配置" });
+  const structure = page.locator(".lobby-structure-grid");
+  await startingStack.fill("2500");
+  fixture.holdNext();
+  await saveConfig.click();
+  await expect.poll(() => fixture.requests.length).toBe(1);
+  await expect(startingStack).toBeDisabled();
+  await expect(startingStack).toHaveValue("2500");
+  fixture.change({});
+  fixture.release();
+  await expect(page.getByText("房间信息已更新，请重新确认操作。")).toBeVisible();
+  await expect(startingStack).toHaveValue("2500");
+  await expect(structure).not.toContainText("2,500");
+  await saveConfig.click();
+  await expect(structure).toContainText("2,500");
   await expect(page.getByRole("button", { name: "保存房间配置" })).toHaveCount(0);
 
   // Select empty seat 4, then leave seat, then random seat, then ready.

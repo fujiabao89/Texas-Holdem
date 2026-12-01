@@ -17,6 +17,6 @@ TEX-49 CI 修复：收到 IN_GAME 新 activeTournamentId、但 GameSnapshot 尚�
 
 TEX-68：房间大厅升级为可交互实体桌盘与双端零重叠布局（仅消费既有 `RoomSnapshot`，不改协议与后端）。
 - `lobby-seat-layout.ts`：纯函数计算 2–10 席在桌面横向椭圆与手机纵向椭圆上的桌沿锚点，并导出 `lobbyLayoutMetrics` 作为 CSS 自定义属性与单元测试的单一几何真源。
-- `lobby-table.tsx`：深绿椭圆绒面牌桌、空座整块可点击虚线座垫（为 P1 空位加 AI 预留入口，P0 不显示 AI 控件）、已入座实体身份卡（区分本人/他人、头像首字、在线状态点、房主标记、初始筹码、已准备柔和绿光与卡片内侧边缘相对锚定的鎏金 `✓ READY` / 移动端紧凑 `✓` 筹码）、桌心筹备铭牌（移动端自动抽离至桌顶卡片，桌心仅留盲注水印）与桌下操作坞。
-- `lobby-sidebar.tsx`：可视化「开赛条件」勾选清单（由 `lobbyStartChecklist` 派生，与 `lobbyStartBlockers` 保持同源）、默认只读的「比赛结构」2×2 摘要卡（房主点「编辑规则」折叠展开表单）、以及「房间成员 / 等待入座的成员」区（房主移出按钮收纳于对应成员行内，保留原有可访问名称与语义）。
+- `lobby-table.tsx`：深绿椭圆绒面牌桌、空座整块可点击虚线座垫（为 P1 空位加 AI 预留入口，P0 不显示 AI 控件）、已入座实体身份卡（区分本人/他人、头像首字、在线状态点、房主标记、初始筹码、已准备柔和绿光与卡片内侧边缘相对锚定的鎏金 `✓ READY` / 移动端紧凑 `✓` 筹码）、桌心筹备铭牌（`<= 760px` 使用纵向桌盘，铭牌移至桌顶卡片，桌心保留盲注水印）与桌下操作坞。紧凑视口的准备和开赛按钮至少为 `44×44 CSS px`。
+- `lobby-sidebar.tsx`：可视化「开赛条件」勾选清单（由 `lobbyStartChecklist` 派生，与 `lobbyStartBlockers` 保持同源）、默认只读的「比赛结构」2×2 摘要卡（房主点「编辑规则」展开表单，保存成功后收起，保存失败且权威配置未变时保留草稿）、以及「房间成员 / 等待入座的成员」区（房主移出按钮收纳于对应成员行内，保留原有可访问名称与语义）。
 - 样式集中于 `src/app/river-and-raise.css`；定向验证：`pnpm exec vitest run --project unit apps/web/src/features/lobby`、`pnpm exec playwright test -c tests/e2e/playwright.config.ts next-round`。

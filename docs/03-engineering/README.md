@@ -13,6 +13,8 @@
 
 ## 索引
 
+- [TEX-68 Findings Ledger](./TEX-68-findings-ledger.md) 记录 PR #93 的 Codex 和 CodeRabbit 审查核验、修复与验证。
+
 - [TEX-62 门禁实施卡](../00-project/TEX-62-regression-gate.md)：实施顺序、运行环境与验收证据；测试要求以 [06 §9.3](../06-testing-strategy.md#93-tex-62-牌局时序与弱网真实链路门禁实施要求) 为准，实际运行结果见实施卡。
 - [TEX-62-findings-ledger.md](./TEX-62-findings-ledger.md)：PR #80 的 Actions 失败核验、无效压力命令修复及排除项。
 

@@ -15,7 +15,8 @@ export interface LobbySidebarProps {
   readonly isHost: boolean;
   readonly locked: boolean;
   readonly disabled: boolean;
-  readonly onSaveConfig: (config: TournamentConfig) => void;
+  readonly pending: boolean;
+  readonly onSaveConfig: (config: TournamentConfig) => Promise<RoomSnapshot | null>;
   readonly onKick: (targetPlayerId: string) => void;
 }
 
@@ -29,7 +30,7 @@ const checkLabelKey: Record<LobbyStartCheckKey, Parameters<typeof message>[0]> =
 
 /** TEX-68: right-hand preparation rail aligned with the approved demo. */
 export function LobbySidebar(props: LobbySidebarProps) {
-  const { room, selfId, isHost, locked, disabled, onSaveConfig, onKick } = props;
+  const { room, selfId, isHost, locked, disabled, pending, onSaveConfig, onKick } = props;
   const [editing, setEditing] = useState(false);
   const checks = lobbyStartChecklist(room);
   const metCount = checks.filter((item) => item.met).length;
@@ -70,6 +71,7 @@ export function LobbySidebar(props: LobbySidebarProps) {
         {isHost && !locked && <button
           className="lobby-inline-toggle"
           type="button"
+          disabled={pending}
           aria-expanded={showEditor}
           aria-controls="lobby-rules-editor"
           onClick={() => setEditing((open) => !open)}
@@ -87,7 +89,10 @@ export function LobbySidebar(props: LobbySidebarProps) {
           room={room}
           disabled={disabled}
           onCancel={() => setEditing(false)}
-          onSave={(config) => { onSaveConfig(config); setEditing(false); }}
+          pending={pending}
+          onSave={async (config) => {
+            if ((await onSaveConfig(config)) !== null) setEditing(false);
+          }}
         />
       </div>}
     </section>
@@ -153,22 +158,25 @@ function MemberRow({ player, room, selfId, isHost, locked, disabled, onKick }: {
   </li>;
 }
 
-function HostConfigEditor({ room, onSave, onCancel, disabled }: {
+function HostConfigEditor({ room, onSave, onCancel, disabled, pending }: {
   readonly room: RoomSnapshot;
-  readonly onSave: (config: TournamentConfig) => void;
+  readonly onSave: (config: TournamentConfig) => Promise<void>;
   readonly onCancel: () => void;
   readonly disabled: boolean;
+  readonly pending: boolean;
 }) {
   const [config, setConfig] = useState(room.config);
-  const submit = (event: FormEvent) => { event.preventDefault(); onSave(config); };
-  return <form className="grid grid-cols-2 gap-2.5" onSubmit={submit}>
-    <label className="grid gap-1 text-xs text-[#536452]">{message("room.maxPlayers")}<input className="rr-input lobby-editor-input" type="number" min={2} max={10} value={config.maxPlayers} onChange={(event) => setConfig((value) => ({ ...value, maxPlayers: Number(event.target.value) }))} /></label>
-    <label className="grid gap-1 text-xs text-[#536452]">{message("room.startingStack")}<input className="rr-input lobby-editor-input" type="number" min={1} value={config.startingStack} onChange={(event) => setConfig((value) => ({ ...value, startingStack: Number(event.target.value) }))} /></label>
-    <label className="grid gap-1 text-xs text-[#536452]">{message("room.smallBlind")}<input className="rr-input lobby-editor-input" type="number" min={1} value={config.smallBlind} onChange={(event) => setConfig((value) => updateInitialBlind(value, { smallBlind: Number(event.target.value) }))} /></label>
-    <label className="grid gap-1 text-xs text-[#536452]">{message("room.bigBlind")}<input className="rr-input lobby-editor-input" type="number" min={2} value={config.bigBlind} onChange={(event) => setConfig((value) => updateInitialBlind(value, { bigBlind: Number(event.target.value) }))} /></label>
-    <div className="col-span-2 flex items-center justify-end gap-2 pt-1">
-      <button className="lobby-btn-outline" type="button" onClick={onCancel}>{message("room.cancel")}</button>
-      <button className="lobby-btn-green" disabled={disabled} type="submit">{message("room.saveConfig")}</button>
-    </div>
+  const submit = (event: FormEvent) => { event.preventDefault(); void onSave(config); };
+  return <form onSubmit={submit}>
+    <fieldset className="grid min-w-0 grid-cols-2 gap-2.5" disabled={pending}>
+      <label className="grid gap-1 text-xs text-[#536452]">{message("room.maxPlayers")}<input className="rr-input lobby-editor-input" type="number" min={2} max={10} value={config.maxPlayers} onChange={(event) => setConfig((value) => ({ ...value, maxPlayers: Number(event.target.value) }))} /></label>
+      <label className="grid gap-1 text-xs text-[#536452]">{message("room.startingStack")}<input className="rr-input lobby-editor-input" type="number" min={1} value={config.startingStack} onChange={(event) => setConfig((value) => ({ ...value, startingStack: Number(event.target.value) }))} /></label>
+      <label className="grid gap-1 text-xs text-[#536452]">{message("room.smallBlind")}<input className="rr-input lobby-editor-input" type="number" min={1} value={config.smallBlind} onChange={(event) => setConfig((value) => updateInitialBlind(value, { smallBlind: Number(event.target.value) }))} /></label>
+      <label className="grid gap-1 text-xs text-[#536452]">{message("room.bigBlind")}<input className="rr-input lobby-editor-input" type="number" min={2} value={config.bigBlind} onChange={(event) => setConfig((value) => updateInitialBlind(value, { bigBlind: Number(event.target.value) }))} /></label>
+      <div className="col-span-2 flex items-center justify-end gap-2 pt-1">
+        <button className="lobby-btn-outline" type="button" onClick={onCancel}>{message("room.cancel")}</button>
+        <button className="lobby-btn-green" disabled={disabled} type="submit">{message("room.saveConfig")}</button>
+      </div>
+    </fieldset>
   </form>;
 }

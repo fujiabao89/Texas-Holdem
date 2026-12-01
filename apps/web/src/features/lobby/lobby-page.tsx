@@ -142,7 +142,8 @@ export function LobbyPage({ roomId }: { readonly roomId: string }) {
         isHost={isHost}
         locked={locked}
         disabled={disabled}
-        onSaveConfig={(config) => void update({ type: "UPDATE_CONFIG", config })}
+        pending={pending}
+        onSaveConfig={(config) => update({ type: "UPDATE_CONFIG", config })}
         onKick={(targetPlayerId) => void update({ type: "KICK_PLAYER", targetPlayerId })}
       />
     </div>
