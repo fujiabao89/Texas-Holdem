@@ -138,7 +138,7 @@ describe("protocol wire contracts", () => {
     },
   );
 
-  it.each([1, 2, 3, 4, 5, 7])("rejects wire version %i in both directions", (protocolVersion) => {
+  it.each([1, 2, 3, 4, 5, 6, 8])("rejects wire version %i in both directions", (protocolVersion) => {
     expect(
       validateClientCommand({
         type: "AUTHENTICATE",
@@ -223,14 +223,16 @@ describe("protocol wire contracts", () => {
   });
 
   it("rejects unsupported versions, unknown fields, and malformed command identifiers", () => {
-    expect(
-      validateClientCommand({
-        type: "AUTHENTICATE",
-        protocolVersion: 2,
-        requestId,
-        payload: { roomId: "room_1", playerToken: "x" },
-      }),
-    ).toEqual({ success: false, errorCode: "UNSUPPORTED_PROTOCOL_VERSION" });
+    for (const oldVersion of [2, 6] as const) {
+      expect(
+        validateClientCommand({
+          type: "AUTHENTICATE",
+          protocolVersion: oldVersion,
+          requestId,
+          payload: { roomId: "room_1", playerToken: "x" },
+        }),
+      ).toEqual({ success: false, errorCode: "UNSUPPORTED_PROTOCOL_VERSION" });
+    }
     expect(
       validateClientCommand({
         type: "SET_READY",
@@ -304,14 +306,16 @@ describe("protocol wire contracts", () => {
     expect(
       GameSnapshotSchema.safeParse({ ...snapshot, sequence: "18446744073709551616" }).success,
     ).toBe(false);
-    expect(
-      validateServerMessage({
-        type: "GAME_SNAPSHOT",
-        protocolVersion: 2,
-        serverTime: 1,
-        payload: snapshot,
-      }),
-    ).toEqual({ success: false, errorCode: "UNSUPPORTED_PROTOCOL_VERSION" });
+    for (const oldVersion of [2, 6] as const) {
+      expect(
+        validateServerMessage({
+          type: "GAME_SNAPSHOT",
+          protocolVersion: oldVersion,
+          serverTime: 1,
+          payload: snapshot,
+        }),
+      ).toEqual({ success: false, errorCode: "UNSUPPORTED_PROTOCOL_VERSION" });
+    }
   });
 
   it("creates stable safe error envelopes and rejects non-whitelisted details", () => {
