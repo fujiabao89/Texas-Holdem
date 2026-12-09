@@ -53,3 +53,5 @@ TEX-62 压力恢复修正：倒计时与行动窗口直接从本次 render 的 c
 TEX-62 的只读观测属性：毛毡 `data-hand-id` 表示 presentation 手，操作区 `data-action-hand-id` 表示 canonical 手，结果层 `data-outcome-hand-id` 表示展示结果所属手；发牌飞行 `data-deal-event-key` 使用既有 handId/playerId/cardIndex 标识。真实 E2E 通过 DOM Mutation/animationstart 连续观察跨手与重复发牌，不读取 React 私有状态；这些属性不改变投影、操作准入或队列时序。
 
 Greptile PR #69 R1：Time Bank 使用独立的估计服务器截止窗口，不随普通下注安全余量提前隐藏。操作区在该区间只保留延时按钮，金额编辑器关闭；待提交、非本人行动、余额耗尽或截止后仍禁用。两类窗口各安排一次到期更新，不让整桌跟随 countdown tick 重绘。
+
+TEX-69：在单视口几何不回归的前提下升级牌桌视觉与交互——（1）`poker-table.css` 为 `.rr-site:has(.rr-table-page)` 提供纯 CSS 径向台灯微光与棉纸经纬微纹背景；（2）`SiteChrome` 顶栏改为渐隐细线轻磨砂悬浮条，居中渲染实时赛况胶囊（桌面显示手数/盲注/存活，手机显示紧凑手数/盲注并保留无障碍 `h1`），右侧合并记录、喇叭静音图标与规则入口为紧凑工具胶囊，连接正常时收敛为低调绿点、断线或同步时展开琥珀告警胶囊；（3）`chip-rack-model.ts` 与 `chip-rack.tsx` 在左下角展示标准多档自动 Color-Up 的 3D 比赛实体筹码堆（硬上限 5 叠 × 7 枚），随本人 `stack` 实时减少并展示 `-金额` 飘字，轮到本人可加注时支持点击筹码按服务端 `LegalActions` 区间累加；（4）`hand-ranking-ladder.tsx` 在桌面右侧展示深绿鎏金 10 级手牌大小竖向排序条（外贴 `right-full` `‹ / ›` 把手、悬停/聚焦/点击 5 张示例牌浮层，窄屏/375px 手机收纳为筹码堆旁皇冠入口 + 原生 `<dialog>` 右侧抽屉），实时高亮仅消费服务端 `PlayerView.viewer.currentHandTier`；（5）仅本人座位采用双层象牙金铭牌、左肩外探庄家扣 `D`、桌面 `BB` 副标与内嵌行动倒计时条，对手座位维持紧凑尺寸。

@@ -1321,7 +1321,7 @@ describe("LobbyGateway", () => {
     clock.advance(5_000);
     expect(timedOut.closeCodes).toContain(4003);
 
-    for (const oldVersion of [3, 4]) {
+    for (const oldVersion of [3, 4, 6]) {
       const incompatible = new FakeSocket();
       handler(incompatible);
       incompatible.receive({

@@ -32,8 +32,14 @@ const SEAT_TO_PLAYER = new Map([
 ]);
 
 it("projects a championless tournament with empty standings as a schema-valid null winner", () => {
-  const event = projectWireEvent({ sequence: 0, type: "TOURNAMENT_FINISHED", championSeat: null, finalStandings: [] }, wireContext(makeEngine(), "p0"));
-  expect(GameEventSchema.parse(event)).toEqual({ type: "TOURNAMENT_FINISHED", payload: { winnerPlayerId: null, rankings: [] } });
+  const event = projectWireEvent(
+    { sequence: 0, type: "TOURNAMENT_FINISHED", championSeat: null, finalStandings: [] },
+    wireContext(makeEngine(), "p0"),
+  );
+  expect(GameEventSchema.parse(event)).toEqual({
+    type: "TOURNAMENT_FINISHED",
+    payload: { winnerPlayerId: null, rankings: [] },
+  });
 });
 
 it("compacts public standings in live PlayerView and TOURNAMENT_FINISHED wire event when active players withdraw", () => {
@@ -95,7 +101,10 @@ function projectionInput(
     seatToPlayer: SEAT_TO_PLAYER,
     actionDeadline: null,
     currentLegalActions: null,
-    timeBankRemainingMs: new Map([["p0", 60000], ["p1", 60000]]),
+    timeBankRemainingMs: new Map([
+      ["p0", 60000],
+      ["p1", 60000],
+    ]),
     viewerPlayerId: viewer,
     ...overrides,
   };
@@ -151,8 +160,24 @@ describe("projectPlayerView", () => {
     expect(view.players.map((p) => p.playerId)).toEqual(["p0", "p1", "p2"]);
     expect(view.players[0]!.stack).toBe(1000);
     expect(view.dealerSeat).toBe(engine.getState().dealerSeat);
+    expect(view.handNumber).toBe(1);
     expect(view.viewer.playerId).toBe("p0");
+    expect(view.viewer.currentHandTier).toBeGreaterThanOrEqual(9);
+    expect(view.viewer.currentHandTier).toBeLessThanOrEqual(10);
     expect(view.actionDeadline).toBeNull();
+  });
+
+  it("currentHandTier 仅向未弃牌的本人投影，淘汰观战与手末归零", () => {
+    const engine = makeEngine(2, 42);
+    engine.startNextHand();
+    const activeView = projectPlayerView(projectionInput(engine, "p0"));
+    expect(activeView.viewer.currentHandTier).not.toBeNull();
+    const outsiderView = projectPlayerView(projectionInput(engine, "outsider"));
+    expect(outsiderView.viewer.role).toBe("ELIMINATED_SPECTATOR");
+    expect(outsiderView.viewer.currentHandTier).toBeNull();
+    playToCompletion(engine);
+    const settledView = projectPlayerView(projectionInput(engine, "p0"));
+    expect(settledView.viewer.currentHandTier).toBeNull();
   });
 
   it("接收者只能看到自己的底牌（红线 2：字段级隔离）", () => {
@@ -164,13 +189,21 @@ describe("projectPlayerView", () => {
     expect(p0Cards.length).toBeGreaterThan(0);
 
     const viewP0 = projectPlayerView(projectionInput(engine, "p0"));
-    expect(viewP0.viewer.holeCards).toEqual(p0Cards.map((c) => ({ rank: rankString(c.rank), suit: c.suit.toUpperCase() })));
+    expect(viewP0.viewer.holeCards).toEqual(
+      p0Cards.map((c) => ({ rank: rankString(c.rank), suit: c.suit.toUpperCase() })),
+    );
 
     const p1Cards = hand.seats.find((s) => s.seatIndex === seatOf("p1"))!.holeCards;
     const viewP1 = projectPlayerView(projectionInput(engine, "p1"));
-    expect(viewP1.viewer.holeCards).toEqual(p1Cards.map((c) => ({ rank: rankString(c.rank), suit: c.suit.toUpperCase() })));
+    expect(viewP1.viewer.holeCards).toEqual(
+      p1Cards.map((c) => ({ rank: rankString(c.rank), suit: c.suit.toUpperCase() })),
+    );
     // 序列化层面不得包含 p0 的底牌（哨兵：p1 视图只有自己的牌面，不含 p0 的两张牌）
-    expect(JSON.stringify(viewP1)).not.toContain(JSON.stringify(p0Cards.map((c) => ({ rank: rankString(c.rank), suit: c.suit.toUpperCase() }))));
+    expect(JSON.stringify(viewP1)).not.toContain(
+      JSON.stringify(
+        p0Cards.map((c) => ({ rank: rankString(c.rank), suit: c.suit.toUpperCase() })),
+      ),
+    );
   });
 
   it("legalActions 仅当前 actor 非空，且直接采用 Engine 输出", () => {
@@ -184,7 +217,9 @@ describe("projectPlayerView", () => {
     );
     expect(viewActor.viewer.legalActions).not.toBeNull();
     expect(viewActor.currentActorPlayerId).toBe(actorId);
-    const viewOther = projectPlayerView(projectionInput(engine, otherId, { currentLegalActions: legal }));
+    const viewOther = projectPlayerView(
+      projectionInput(engine, otherId, { currentLegalActions: legal }),
+    );
     expect(viewOther.viewer.legalActions).toBeNull();
   });
 
@@ -264,14 +299,25 @@ describe("projectWireEvent", () => {
   it("PLAYER_REVEALED 只公开服务端 evaluator 给出的最佳五张牌", () => {
     const engine = makeEngine(2, 42);
     playToCompletion(engine);
-    const revealed = engine.getEvents().find((event): event is Extract<typeof event, { type: "PLAYER_REVEALED" }> => event.type === "PLAYER_REVEALED");
+    const revealed = engine
+      .getEvents()
+      .find(
+        (event): event is Extract<typeof event, { type: "PLAYER_REVEALED" }> =>
+          event.type === "PLAYER_REVEALED",
+      );
     if (revealed === undefined) throw new Error("no showdown reveal");
     const wire = projectWireEvent(revealed, wireContext(engine, "p0"));
     expect(wire.type).toBe("PLAYER_REVEALED");
     if (wire.type === "PLAYER_REVEALED") {
       expect(wire.payload.handRank.bestFiveCards).toHaveLength(5);
-      const publicCards = [...revealed.cards, ...wireContext(engine, "p0").board].map((card) => `${rankString(card.rank)}:${card.suit.toUpperCase()}`);
-      expect(wire.payload.handRank.bestFiveCards.every((card) => publicCards.includes(`${card.rank}:${card.suit}`))).toBe(true);
+      const publicCards = [...revealed.cards, ...wireContext(engine, "p0").board].map(
+        (card) => `${rankString(card.rank)}:${card.suit.toUpperCase()}`,
+      );
+      expect(
+        wire.payload.handRank.bestFiveCards.every((card) =>
+          publicCards.includes(`${card.rank}:${card.suit}`),
+        ),
+      ).toBe(true);
     }
   });
 
@@ -282,7 +328,12 @@ describe("projectWireEvent", () => {
     const firstActor = engine.getState().hand!.currentActor!;
     const legal = engine.getLegalActions();
     expect(legal.canRaise).toBe(true);
-    engine.applyAction({ type: "raise", seatIndex: firstActor, amount: legal.minRaiseTo!, source: "human_socket" });
+    engine.applyAction({
+      type: "raise",
+      seatIndex: firstActor,
+      amount: legal.minRaiseTo!,
+      source: "human_socket",
+    });
     const raised = engine.getEvents().find((e) => e.type === "PLAYER_RAISED");
     expect(raised).toBeDefined();
     const wire = projectWireEvent(raised!, wireContext(engine, "p0"));
@@ -295,7 +346,17 @@ describe("projectWireEvent", () => {
 });
 
 function rankString(rank: number): string {
-  return rank === 14 ? "A" : rank === 13 ? "K" : rank === 12 ? "Q" : rank === 11 ? "J" : rank === 10 ? "10" : String(rank);
+  return rank === 14
+    ? "A"
+    : rank === 13
+      ? "K"
+      : rank === 12
+        ? "Q"
+        : rank === 11
+          ? "J"
+          : rank === 10
+            ? "10"
+            : String(rank);
 }
 
 /** 简单逐字段应用 patch（协议客户端语义：字段缺失表示不变）。 */
@@ -305,19 +366,30 @@ function applyPatch(
 ): ReturnType<typeof projectPlayerView> {
   return {
     handId: patch.handId !== undefined ? patch.handId : previous.handId,
+    handNumber: patch.handNumber !== undefined ? patch.handNumber : previous.handNumber,
     tournamentStatus: patch.tournamentStatus ?? previous.tournamentStatus,
     handPhase: patch.handPhase !== undefined ? patch.handPhase : previous.handPhase,
     blindLevel: patch.blindLevel ?? previous.blindLevel,
     dealerSeat: patch.dealerSeat !== undefined ? patch.dealerSeat : previous.dealerSeat,
-    smallBlindSeat: patch.smallBlindSeat !== undefined ? patch.smallBlindSeat : previous.smallBlindSeat,
+    smallBlindSeat:
+      patch.smallBlindSeat !== undefined ? patch.smallBlindSeat : previous.smallBlindSeat,
     bigBlindSeat: patch.bigBlindSeat !== undefined ? patch.bigBlindSeat : previous.bigBlindSeat,
     board: patch.board ?? previous.board,
     pots: patch.pots ?? previous.pots,
-    currentActorPlayerId: patch.currentActorPlayerId !== undefined ? patch.currentActorPlayerId : previous.currentActorPlayerId,
-    actionDeadline: patch.actionDeadline !== undefined ? patch.actionDeadline : previous.actionDeadline,
-    showdownDisplayUntil: patch.showdownDisplayUntil !== undefined ? patch.showdownDisplayUntil : previous.showdownDisplayUntil,
+    currentActorPlayerId:
+      patch.currentActorPlayerId !== undefined
+        ? patch.currentActorPlayerId
+        : previous.currentActorPlayerId,
+    actionDeadline:
+      patch.actionDeadline !== undefined ? patch.actionDeadline : previous.actionDeadline,
+    showdownDisplayUntil:
+      patch.showdownDisplayUntil !== undefined
+        ? patch.showdownDisplayUntil
+        : previous.showdownDisplayUntil,
     players: (patch.players ?? previous.players) as ReturnType<typeof projectPlayerView>["players"],
-    viewer: { ...previous.viewer, ...patch.viewer } as ReturnType<typeof projectPlayerView>["viewer"],
+    viewer: { ...previous.viewer, ...patch.viewer } as ReturnType<
+      typeof projectPlayerView
+    >["viewer"],
     rankings: patch.rankings ?? previous.rankings,
   };
 }

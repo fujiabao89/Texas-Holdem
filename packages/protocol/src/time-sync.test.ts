@@ -47,7 +47,7 @@ describe("wire v6 time sync", () => {
       }).success,
     ).toBe(false);
     expect(ServerMessageSchema.safeParse({ ...response, serverTime: 1_021 }).success).toBe(false);
-    for (const protocolVersion of [5, 7]) {
+    for (const protocolVersion of [5, 6, 8]) {
       expect(
         validateClientCommand({
           type: "AUTHENTICATE",
