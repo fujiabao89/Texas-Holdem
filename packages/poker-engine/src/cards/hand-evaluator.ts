@@ -51,6 +51,61 @@ export interface HandEvaluation {
   readonly comparisonKey: readonly number[];
 }
 
+/**
+ * 10 级牌力排序档位（1 = 皇家同花顺，2 = 同花顺，…，10 = 高牌），供服务端向玩家本人投影展示。
+ * 规则裁决与平局决胜仍统一以 `HandRank` + `comparisonKey` 为唯一权威（§10）。
+ */
+export type MadeHandTier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+const TIER_BY_HAND_RANK: Record<Exclude<HandRank, HandRank.StraightFlush>, MadeHandTier> = {
+  [HandRank.FourOfAKind]: 3,
+  [HandRank.FullHouse]: 4,
+  [HandRank.Flush]: 5,
+  [HandRank.Straight]: 6,
+  [HandRank.ThreeOfAKind]: 7,
+  [HandRank.TwoPair]: 8,
+  [HandRank.OnePair]: 9,
+  [HandRank.HighCard]: 10,
+};
+
+/**
+ * 评估玩家当前可见成牌所属的 10 级档位（1 = 皇家同花顺 … 10 = 高牌）。
+ * - 底牌不足 2 张时返回 `null`。
+ * - 翻牌前（底牌 2 张、公共牌不足 3 张）：口袋对返回 `9`（一对），否则返回 `10`（高牌）。
+ * - 翻牌及以后（共 5–7 张）：调用 `evaluateHand`，A-high 同花顺为 `1`（皇家同花顺），其余同花顺为 `2`。
+ */
+export function evaluateMadeHandTier(
+  holeCards: readonly Card[],
+  communityCards: readonly Card[],
+): MadeHandTier | null {
+  if (holeCards.length < 2) {
+    return null;
+  }
+  if (holeCards.length > 2) {
+    throw new InvalidHandCountError(holeCards.length);
+  }
+  const combined = [...holeCards, ...communityCards];
+  const seen = new Set<string>();
+  for (const card of combined) {
+    if (!isCard(card)) {
+      throw new InvalidCardError(card);
+    }
+    const key = cardCode(card);
+    if (seen.has(key)) {
+      throw new DuplicateCardError(card);
+    }
+    seen.add(key);
+  }
+  if (combined.length < 5) {
+    return holeCards[0]!.rank === holeCards[1]!.rank ? 9 : 10;
+  }
+  const evaluation = evaluateHand(combined);
+  if (evaluation.rank === HandRank.StraightFlush) {
+    return evaluation.comparisonKey[1] === 14 ? 1 : 2;
+  }
+  return TIER_BY_HAND_RANK[evaluation.rank];
+}
+
 /** 输入非法：牌数不在 5–7。 */
 export class InvalidHandCountError extends Error {
   readonly count: number;
@@ -123,7 +178,10 @@ export function compareEvaluations(a: HandEvaluation, b: HandEvaluation): -1 | 0
 }
 
 /** 以双方视角返回胜 / 负 / 平（用于后续按 Pot 决胜）。 */
-export function decideOutcome(hand: HandEvaluation, opponent: HandEvaluation): "win" | "lose" | "tie" {
+export function decideOutcome(
+  hand: HandEvaluation,
+  opponent: HandEvaluation,
+): "win" | "lose" | "tie" {
   const cmp = compareEvaluations(hand, opponent);
   return cmp > 0 ? "win" : cmp < 0 ? "lose" : "tie";
 }

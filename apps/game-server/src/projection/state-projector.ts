@@ -16,8 +16,14 @@
  * - `PLAYER_REVEALED.handRank.bestFiveCards` 由服务端 evaluator 公开；Web 端只能展示。
  */
 
-import { evaluateHand, handRankName } from "@texas-holdem/poker-engine";
-import type { Card as WireCard, GameEvent, LegalActions, PlayerView, PlayerViewPatch } from "@texas-holdem/protocol";
+import { evaluateHand, evaluateMadeHandTier, handRankName } from "@texas-holdem/poker-engine";
+import type {
+  Card as WireCard,
+  GameEvent,
+  LegalActions,
+  PlayerView,
+  PlayerViewPatch,
+} from "@texas-holdem/protocol";
 import type { Card, PokerEvent, TournamentState } from "@texas-holdem/poker-engine";
 import { compactPublicStandings } from "./tournament-result";
 import type { TournamentPresentationPhase } from "../tournaments/tournament-runtime";
@@ -68,7 +74,8 @@ export function projectPlayerView(input: ProjectionInput): PlayerView {
   const handSeatBySeat = new Map(hand?.seats.map((s) => [s.seatIndex, s]) ?? []);
   const revealed = revealedSeats(hand);
   const potViews = projectPots(hand, input.seatToPlayer);
-  const actionOpen = input.presentationPhase === undefined || input.presentationPhase === "ACTION_OPEN";
+  const actionOpen =
+    input.presentationPhase === undefined || input.presentationPhase === "ACTION_OPEN";
   const currentActorSeat = actionOpen ? (hand?.currentActor ?? null) : null;
   const handPhase =
     input.presentationPhase === "SHOWDOWN_DISPLAY"
@@ -90,7 +97,7 @@ export function projectPlayerView(input: ProjectionInput): PlayerView {
       totalCommitted: handSeat?.handContribution ?? 0,
       pokerStatus: participant.status as PokerStatus,
       hasHoleCards: handLive && !handSeat?.folded && (handSeat?.holeCards.length ?? 0) > 0,
-      revealedCards: revealed.has(seatIndex) ? handSeat?.holeCards.map(wireCard) ?? [] : [],
+      revealedCards: revealed.has(seatIndex) ? (handSeat?.holeCards.map(wireCard) ?? []) : [],
     };
   });
 
@@ -98,15 +105,17 @@ export function projectPlayerView(input: ProjectionInput): PlayerView {
   const viewerHandSeat = viewerSeat !== null ? handSeatBySeat.get(viewerSeat) : undefined;
   const viewerRole = viewerRoleOf(state, input.viewerPlayerId, input.seatToPlayer);
   const viewerHoleCards =
-    viewerRole === "PLAYER" &&
-    hand !== null &&
-    hand.phase !== "hand_end" &&
-    !viewerHandSeat?.folded
+    viewerRole === "PLAYER" && hand !== null && hand.phase !== "hand_end" && !viewerHandSeat?.folded
       ? (viewerHandSeat?.holeCards.map(wireCard) ?? [])
       : [];
+  const viewerHandTier =
+    viewerHoleCards.length === 2 && viewerHandSeat !== undefined
+      ? evaluateMadeHandTier(viewerHandSeat.holeCards, hand?.communityCards ?? [])
+      : null;
 
   return {
     handId: input.handId,
+    handNumber: state.handNumber > 0 ? state.handNumber : null,
     tournamentStatus: state.phase === "finished" ? "FINISHED" : "RUNNING",
     handPhase,
     blindLevel: {
@@ -130,6 +139,7 @@ export function projectPlayerView(input: ProjectionInput): PlayerView {
       playerId: input.viewerPlayerId,
       role: viewerRole,
       holeCards: viewerHoleCards,
+      currentHandTier: viewerHandTier,
       legalActions:
         viewerRole === "PLAYER" && viewerSeat !== null && viewerSeat === currentActorSeat
           ? input.currentLegalActions
@@ -145,6 +155,7 @@ export function projectViewPatch(input: ProjectionInput): PlayerViewPatch {
   const view = projectPlayerView(input);
   return {
     handId: view.handId,
+    handNumber: view.handNumber,
     tournamentStatus: view.tournamentStatus,
     handPhase: view.handPhase,
     blindLevel: view.blindLevel,
@@ -165,7 +176,7 @@ export function projectViewPatch(input: ProjectionInput): PlayerViewPatch {
 /** 把 Engine 内部事件映射为 wire `GameEvent`（02 §8.3）；`card` 等私有字段按接收者过滤。 */
 export function projectWireEvent(event: PokerEvent, ctx: WireProjectionContext): GameEvent {
   const seat = "seatIndex" in event ? event.seatIndex : undefined;
-  const playerId = seat !== undefined ? ctx.seatToPlayer.get(seat) ?? "" : "";
+  const playerId = seat !== undefined ? (ctx.seatToPlayer.get(seat) ?? "") : "";
   const seatOfPlayer = (seatIndex: number): string => ctx.seatToPlayer.get(seatIndex) ?? "";
   switch (event.type) {
     case "HAND_STARTED":
@@ -209,20 +220,66 @@ export function projectWireEvent(event: PokerEvent, ctx: WireProjectionContext):
     case "RIVER_DEALT":
       return { type: "RIVER_DEALT", payload: { card: wireCard(event.card) } };
     case "PLAYER_CHECKED":
-      return { type: "PLAYER_CHECKED", payload: { playerId, seat: event.seatIndex, source: wireSource(event.source) } };
+      return {
+        type: "PLAYER_CHECKED",
+        payload: { playerId, seat: event.seatIndex, source: wireSource(event.source) },
+      };
     case "PLAYER_FOLDED":
-      return { type: "PLAYER_FOLDED", payload: { playerId, seat: event.seatIndex, source: wireSource(event.source) } };
+      return {
+        type: "PLAYER_FOLDED",
+        payload: { playerId, seat: event.seatIndex, source: wireSource(event.source) },
+      };
     case "PLAYER_CALLED":
-      return { type: "PLAYER_CALLED", payload: { playerId, seat: event.seatIndex, source: wireSource(event.source), amount: event.amount, betTo: event.toAmount } };
+      return {
+        type: "PLAYER_CALLED",
+        payload: {
+          playerId,
+          seat: event.seatIndex,
+          source: wireSource(event.source),
+          amount: event.amount,
+          betTo: event.toAmount,
+        },
+      };
     case "PLAYER_BET":
-      return { type: "PLAYER_BET", payload: { playerId, seat: event.seatIndex, source: wireSource(event.source), amount: event.amount, betTo: event.toAmount } };
+      return {
+        type: "PLAYER_BET",
+        payload: {
+          playerId,
+          seat: event.seatIndex,
+          source: wireSource(event.source),
+          amount: event.amount,
+          betTo: event.toAmount,
+        },
+      };
     case "PLAYER_ALL_IN":
-      return { type: "PLAYER_ALL_IN", payload: { playerId, seat: event.seatIndex, source: wireSource(event.source), amount: event.amount, betTo: event.toAmount } };
+      return {
+        type: "PLAYER_ALL_IN",
+        payload: {
+          playerId,
+          seat: event.seatIndex,
+          source: wireSource(event.source),
+          amount: event.amount,
+          betTo: event.toAmount,
+        },
+      };
     case "PLAYER_RAISED":
       // 引擎只允许完整加注进入 RAISED（validateAction: raise >= minRaiseTo），isFullRaise 恒真。
-      return { type: "PLAYER_RAISED", payload: { playerId, seat: event.seatIndex, source: wireSource(event.source), amount: event.amount, raiseTo: event.toAmount, isFullRaise: true } };
+      return {
+        type: "PLAYER_RAISED",
+        payload: {
+          playerId,
+          seat: event.seatIndex,
+          source: wireSource(event.source),
+          amount: event.amount,
+          raiseTo: event.toAmount,
+          isFullRaise: true,
+        },
+      };
     case "SHOWDOWN_STARTED":
-      return { type: "SHOWDOWN_STARTED", payload: { contenderPlayerIds: event.remainingPlayers.map(seatOfPlayer) } };
+      return {
+        type: "SHOWDOWN_STARTED",
+        payload: { contenderPlayerIds: event.remainingPlayers.map(seatOfPlayer) },
+      };
     case "PLAYER_REVEALED":
       return {
         type: "PLAYER_REVEALED",
@@ -234,7 +291,10 @@ export function projectWireEvent(event: PokerEvent, ctx: WireProjectionContext):
         },
       };
     case "UNCALLED_BET_RETURNED":
-      return { type: "UNCALLED_BET_RETURNED", payload: { playerId, seat: event.seatIndex, amount: event.amount } };
+      return {
+        type: "UNCALLED_BET_RETURNED",
+        payload: { playerId, seat: event.seatIndex, amount: event.amount },
+      };
     case "POT_AWARDED":
       return {
         type: "POT_AWARDED",
@@ -282,7 +342,12 @@ export function projectWireEvent(event: PokerEvent, ctx: WireProjectionContext):
 
 /** 结算/比牌中已公开底牌的座位（Showdown 全部非弃牌参与者，含 all-in；与 PLAYER_REVEALED 事件口径一致）。 */
 function revealedSeats(hand: TournamentState["hand"]): ReadonlySet<number> {
-  if (hand === null || hand.phase !== "hand_end" || hand.outcome === null || !hand.outcome.showdown) {
+  if (
+    hand === null ||
+    hand.phase !== "hand_end" ||
+    hand.outcome === null ||
+    !hand.outcome.showdown
+  ) {
     return new Set();
   }
   const revealed = new Set<number>();
@@ -301,7 +366,10 @@ function projectPots(
   const ids = (seats: readonly number[]): string[] =>
     seats.map((s) => seatToPlayer.get(s) ?? "").filter((id) => id !== "");
   if (hand.phase === "hand_end" && hand.pots.length > 0) {
-    return hand.pots.map((pot) => ({ amount: pot.amount, eligiblePlayerIds: ids(pot.eligiblePlayers) }));
+    return hand.pots.map((pot) => ({
+      amount: pot.amount,
+      eligiblePlayerIds: ids(pot.eligiblePlayers),
+    }));
   }
   const amount = hand.seats.reduce((sum, s) => sum + s.handContribution, 0);
   const eligible = hand.seats.filter((s) => !s.folded).map((s) => s.seatIndex);
@@ -357,8 +425,19 @@ export function wireCard(card: Card): WireCard {
 }
 
 const WIRE_RANK_BY_VALUE: Record<number, string> = {
-  2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9",
-  10: "10", 11: "J", 12: "Q", 13: "K", 14: "A",
+  2: "2",
+  3: "3",
+  4: "4",
+  5: "5",
+  6: "6",
+  7: "7",
+  8: "8",
+  9: "9",
+  10: "10",
+  11: "J",
+  12: "Q",
+  13: "K",
+  14: "A",
 };
 
 function wireRank(rank: number): WireCard["rank"] {
@@ -410,8 +489,15 @@ function wireSource(source: string): "HUMAN_SOCKET" | "BOT_CONTROLLER" | "SYSTEM
 }
 
 const CATEGORY_BY_RANK: Record<number, HandRankView["category"]> = {
-  0: "HIGH_CARD", 1: "ONE_PAIR", 2: "TWO_PAIR", 3: "THREE_OF_A_KIND", 4: "STRAIGHT",
-  5: "FLUSH", 6: "FULL_HOUSE", 7: "FOUR_OF_A_KIND", 8: "STRAIGHT_FLUSH",
+  0: "HIGH_CARD",
+  1: "ONE_PAIR",
+  2: "TWO_PAIR",
+  3: "THREE_OF_A_KIND",
+  4: "STRAIGHT",
+  5: "FLUSH",
+  6: "FULL_HOUSE",
+  7: "FOUR_OF_A_KIND",
+  8: "STRAIGHT_FLUSH",
 };
 
 /** 由已公开的 5–7 张 Engine 牌计算 wire HandRankView。 */

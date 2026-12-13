@@ -144,7 +144,7 @@ describe("WebSocketTransport", () => {
   });
 
   it("rejects an unsupported version and unknown fields without accepting state", () => {
-    for (const unsupportedVersion of [3, 4] as const) {
+    for (const unsupportedVersion of [3, 4, 6] as const) {
       const { socket, store, states, transport } = setup();
       transport.connect("room-1", "a".repeat(43));
       socket.open();

@@ -65,7 +65,7 @@
 
 ### 4.1 Wire 基础约定【规范性决定】
 
-- P0 协议版本为 `6`。HTTP 路径仍统一放在 `/api/v1`；WebSocket 首条认证消息携带 `protocolVersion: 6`。v2 引入必填 `bestFiveCards`；v3 显式支持无冠军终局（[ADR-0002](./adr/0002-tex-36-championless-history.md)）；v4 在完整视图中必填公开盲注座位（[ADR-0005](./adr/0005-tex-53-authoritative-blind-seats.md)）；v5 引入牌局展示阶段（`SHOWDOWN_DISPLAY`）与权威行动时钟契约（TEX-58）。v6 引入应用层时间同步与网络安全余量（TEX-60 / ADR-0006）。客户端与服务端须同时升级；不支持的主版本返回 `UNSUPPORTED_PROTOCOL_VERSION`，不得尝试“尽力解析”。wire `snapshotVersion: 1` 与持久化快照版本独立，本次无存储迁移。
+- P0 协议版本为 `7`。HTTP 路径仍统一放在 `/api/v1`；WebSocket 首条认证消息携带 `protocolVersion: 7`。v2 引入必填 `bestFiveCards`；v3 显式支持无冠军终局（[ADR-0002](./adr/0002-tex-36-championless-history.md)）；v4 在完整视图中必填公开盲注座位（[ADR-0005](./adr/0005-tex-53-authoritative-blind-seats.md)）；v5 引入牌局展示阶段（`SHOWDOWN_DISPLAY`）与权威行动时钟契约（TEX-58）；v6 引入应用层时间同步与网络安全余量（TEX-60 / ADR-0006）；v7 在 `PlayerView` / `GameSnapshot` / `PlayerViewPatch` 新增 `handNumber` 与本人私有 `viewer.currentHandTier`（TEX-69），因旧客户端视图 Schema 为 `strictObject`，升级主版本以确保旧 v6 客户端进入 `UNSUPPORTED_PROTOCOL_VERSION` 刷新/升级流程而非误判为 `INVALID_MESSAGE`。客户端与服务端须同时升级；不支持的主版本返回 `UNSUPPORTED_PROTOCOL_VERSION`，不得尝试“尽力解析”。wire `snapshotVersion: 1` 与持久化快照版本独立，本次无存储迁移。
 - 传输格式为 UTF-8 JSON；字段名使用 `lowerCamelCase`，`type`/`code` 等枚举值使用 `UPPER_SNAKE_CASE`。
 - ID 是不透明字符串；客户端不得从 ID 格式推断业务含义。客户端生成的 `requestId`/`actionId` 必须是 UUID v4 或具备等价碰撞强度的值。
 - `sequence` 是无符号 64 位整数，但在 JSON 中编码为十进制字符串（如 `"42"`），避免 JavaScript `number` 精度损失。客户端应用时使用 `BigInt` 或十进制整数库比较。
@@ -102,7 +102,7 @@ TEX-36 读取约束：重复的 `limit` / `cursor` 返回 `400 INVALID_MESSAGE`�
    ```json
    {
      "type": "AUTHENTICATE",
-     "protocolVersion": 6,
+     "protocolVersion": 7,
      "requestId": "uuid",
      "payload": { "roomId": "opaque-id", "playerToken": "secret" }
    }
@@ -158,7 +158,7 @@ type ClientCommand<TType extends string, TPayload> = {
 ```ts
 type ServerMessage<TType extends string, TPayload> = {
   type: TType;
-  protocolVersion: 6;
+  protocolVersion: 7;
   serverTime: number;
   payload: TPayload;
 };
@@ -417,6 +417,8 @@ type GameSnapshot = {
   tournamentId: string;
   sequence: string;
   handId: string | null;
+  /** Optional 1-based tournament hand counter when projected by game-server (TEX-69). */
+  handNumber?: number | null;
   tournamentStatus: TournamentStatus;
   handPhase: HandPhase | null;
   blindLevel: { index: number; smallBlind: number; bigBlind: number; ante: number };
@@ -434,6 +436,8 @@ type GameSnapshot = {
     playerId: string;
     role: "PLAYER" | "ELIMINATED_SPECTATOR";
     holeCards: Card[];
+    /** Server-evaluated 1..10 made-hand tier for viewer's own visible cards (TEX-69). */
+    currentHandTier?: number | null;
     legalActions: LegalActions | null;
     timeBankRemainingMs: number;
   };
@@ -471,7 +475,7 @@ type ReconnectResult = {
 
 | 信息 | 可见性 |
 | --- | --- |
-| 未公开 Hole Cards | 仅牌的所属玩家本人可见；Fold 后未公开底牌继续保密 |
+| 未公开 Hole Cards 与 `viewer.currentHandTier` | 仅牌的所属玩家本人可见；Fold 后、底牌不足两张或手末均清空保密 |
 | 已通过 `PLAYER_REVEALED` 公开的 Hole Cards | 所有当前授权接收者可见 |
 | Deck 顺序 | 永不进入客户端或 AI |
 | Burn Card 牌面 | 只发送"发生 Burn"事件，**永不携带牌面** |
