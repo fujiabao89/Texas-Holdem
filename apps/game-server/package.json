@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",
-    "@fastify/websocket": "^11.3.7",
+    "@fastify/websocket": "^11.3.8",
     "@texas-holdem/poker-engine": "workspace:*",
     "@texas-holdem/protocol": "workspace:*",
     "drizzle-orm": "^0.45.4",
