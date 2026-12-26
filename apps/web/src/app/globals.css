@@ -2,6 +2,12 @@
 @import "./landing.css";
 @import "./river-and-raise.css";
 @import "../features/poker-table/poker-table.css";
+@import "./club-desktop.css";
+@import "../features/lobby/lobby-desktop.css";
+@import "../features/result/result-desktop.css";
+@import "../features/settings/settings-desktop.css";
+@import "../features/hand-history/history-desktop.css";
+@import "../features/poker-table/poker-desktop.css";
 
 /* TEX-26 presentation only: these animations never alter canonical state. */
 @keyframes board-deal-flight {

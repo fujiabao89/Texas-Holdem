@@ -18,3 +18,5 @@
 TEX-49：旧赛果按 URL 的 tournamentId 独立缓存/GET 恢复；同场“牌局记录”打开既有 HandHistoryDrawer，不显示新 Tournament 的本手事件。关闭快照优先于凭证清理后的缺失提示。运行与验证见 [验收记录](../../../../../docs/03-engineering/TEX-49-acceptance.md)。
 
 PR #85 审查修复：历史入口将 `activeResult.players` 的归档昵称传给 Drawer，刷新后无实时快照、以及旧比赛玩家不在下一场时，列表赢家与详情动作/派奖仍使用该比赛的名称。
+
+TEX-72 在宽度 1024px 及以上使用 [result-desktop.css](./result-desktop.css) 排布冠军插画与排名表，标题和记录入口渲染到站点顶栏。头像取自该场座位，名次区间、冠军和筹码取自同场权威赛果。无冠军时不渲染奖杯，只有快照提供手数时才显示总手数。桌面和移动端共用排名表与重新开放大厅流程。验证覆盖 `tests/e2e/next-round/` 和 `tests/e2e/real/result-recovery.spec.ts`。若已取得本场赛果而房间仍指向同一进行中场号，则显示同步提示。房间确认结束后才开放房主复玩操作。

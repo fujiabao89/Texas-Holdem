@@ -9,3 +9,5 @@ TEX-48 更新 multiplayer-journey 与 result-recovery 的第二场步骤：旧�
 TEX-49 取代上述临时桥接：`reopenLobbyViaUi` 只点击结果页公开按钮并验证同房间大厅；多人旅程在下一轮加入第三名外部玩家、确认其未入座阻塞开局，完成 Ready 后创建新 Tournament。开局后 helper 等待自动导航到牌桌；不直接请求重开 API 或修改浏览器 store。
 
 TEX-49 CI 后续核验：WS 字段级安全用例在双方入桌后通过 UI 弃牌推进一手，并等待双方实际收到他人脱敏 DEAL，再全下结束。至少两手的数据库事实保证非空审计不依赖大厅到牌桌重认证期间是否捕获首手发牌；原有私有键、本人底牌、逐 socket 他人 card 禁令与公开牌断言全部保留，不使用额外重试或固定延迟。
+
+TEX-72 的 `tex-72-desktop.spec.ts` 使用三个独立浏览器上下文，以真实 UI 跟注、过牌至翻牌，验证设置弹窗保留当前回合、行动者刷新后公共牌一致、终局历史的可访问性。使用 `pnpm test:e2e:real --project=chromium tex-72-desktop` 运行，桌面截图随本次隔离运行写入 `.artifacts-real`。

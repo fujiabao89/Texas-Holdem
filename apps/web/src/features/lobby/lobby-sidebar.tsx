@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { RoomSnapshot, TournamentConfig } from "@texas-holdem/protocol";
 
 import { formatMessage, message } from "../../messages/zh-CN";
+import { ClubAvatar, ClubIcon } from "../../components/club-art";
 import { avatarInitial, formatChips, lobbyStartChecklist, type LobbyStartCheckKey } from "./lobby-view";
 import { updateInitialBlind } from "./room-presets";
 
@@ -45,7 +46,7 @@ export function LobbySidebar(props: LobbySidebarProps) {
   return <aside className="lobby-sidebar">
     {!locked && <section className="lobby-side-card" aria-labelledby="checklist-heading">
       <div className="lobby-card-head">
-        <h2 id="checklist-heading">{message("room.startChecklist")}</h2>
+        <h2 id="checklist-heading" tabIndex={-1}>{message("room.startChecklist")}</h2>
         <span className="lobby-checklist-badge" data-ready={unmetCount === 0}>
           {unmetCount === 0
             ? formatMessage("room.checklistAllMet", { met: metCount, total: checks.length })
@@ -75,13 +76,16 @@ export function LobbySidebar(props: LobbySidebarProps) {
           aria-expanded={showEditor}
           aria-controls="lobby-rules-editor"
           onClick={() => setEditing((open) => !open)}
-        >{message(showEditor ? "room.closeRules" : "room.editRules")}</button>}
+        ><span className="club-room-extra" aria-hidden="true"><ClubIcon name="sliders" size={15} /></span>{message(showEditor ? "room.closeRules" : "room.editRules")}</button>}
       </div>
       <dl className="lobby-structure-grid">
         <div className="lobby-structure-cell"><dt>{message("room.maxPlayers")}</dt><dd>{formatMessage("room.playersValue", { count: room.config.maxPlayers })}</dd></div>
         <div className="lobby-structure-cell"><dt>{message("room.startingStack")}</dt><dd>{formatChips(room.config.startingStack)}</dd></div>
         <div className="lobby-structure-cell"><dt>{message("room.blinds")}</dt><dd>{formatMessage("room.blindsValue", { small: formatChips(room.config.smallBlind), big: formatChips(room.config.bigBlind) })}</dd></div>
         <div className="lobby-structure-cell"><dt>{message("room.actionTime")}</dt><dd>{actionTime}</dd></div>
+        {room.config.actionTime !== "UNLIMITED" && <div className="lobby-structure-cell club-room-extra">
+          <dt>{message("room.timeBank")}</dt><dd>{room.config.timeBank === 0 ? message("brand.off") : formatMessage("brand.seconds", { value: room.config.timeBank })}</dd>
+        </div>}
       </dl>
       {showEditor && <div id="lobby-rules-editor" className="lobby-rules-editor">
         <HostConfigEditor
@@ -99,7 +103,7 @@ export function LobbySidebar(props: LobbySidebarProps) {
 
     <section className="lobby-side-card" aria-labelledby="members-heading">
       <div className="lobby-card-head">
-        <h2 id="members-heading">{message("room.members")}</h2>
+        <h2 id="members-heading" tabIndex={-1}>{message("room.members")}</h2>
         <span className="lobby-member-count">{formatMessage("room.membersInRoom", { count: room.players.length })}</span>
       </div>
       {unseated.length > 0 && <section className="lobby-unseated-section" aria-label={message("room.unseatedMembers")}>
@@ -130,10 +134,13 @@ function MemberRow({ player, room, selfId, isHost, locked, disabled, onKick }: {
   const canKick = isHost && !locked && !host;
   const seatText = player.seat === null ? message("room.unseated") : formatMessage("brand.seatNumber", { number: player.seat + 1 });
   return <li className="lobby-member-row" data-online={online} data-ready={player.ready}>
-    <span className="lobby-member-avatar" aria-hidden="true">{avatarInitial(player.displayName)}</span>
+    <span className="lobby-member-avatar" aria-hidden="true">
+      <span className={player.seat !== null ? "lobby-avatar-initial" : undefined}>{avatarInitial(player.displayName)}</span>
+      {player.seat !== null && <ClubAvatar seat={player.seat} className="lobby-avatar-art" />}
+    </span>
     <div className="lobby-member-info">
       <p className="lobby-member-name">
-        <span className="lobby-member-name-text">{player.displayName}</span>
+        <span className="lobby-member-name-text" title={player.displayName}>{player.displayName}</span>
         {host && <span className="lobby-member-tag lobby-member-tag-host">{message("room.host")}</span>}
         {self && <span className="lobby-member-tag lobby-member-tag-self">{message("table.you")}</span>}
       </p>

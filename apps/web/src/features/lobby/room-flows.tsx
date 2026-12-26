@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 
 import type { CreateRoomRequest, JoinRoomRequest } from "@texas-holdem/protocol";
 
+import { ClubCard, ClubIcon, ClubSuits } from "../../components/club-art";
 import { errorMessage, formatMessage, message } from "../../messages/zh-CN";
 import { useRoomClient } from "./room-client";
 import { standardConfig, updateInitialBlind } from "./room-presets";
@@ -52,7 +53,6 @@ export function CreateRoomFlow() {
     <SelectField label={message("room.actionTime")} value={String(config.actionTime)} onChange={(value) => setConfig((current) => ({ ...current, actionTime: value === "UNLIMITED" ? "UNLIMITED" : Number(value) as 15 | 20 | 30 | 45 | 60, timeBank: value === "UNLIMITED" ? 0 : current.timeBank }))} options={["15", "20", "30", "45", "60", "UNLIMITED"]} />
     {config.actionTime !== "UNLIMITED" && <SelectField label={message("room.timeBank")} value={String(config.timeBank)} onChange={(value) => setConfig((current) => ({ ...current, timeBank: Number(value) as 0 | 30 | 60 | 120 }))} options={["0", "30", "60", "120"]} />}
     </fieldset>
-    <button className={primaryButton} disabled={pending} type="submit">{pending ? message("room.operationPending") : message("room.submitCreate")}</button>
   </RoomForm>;
 }
 
@@ -89,18 +89,55 @@ export function JoinRoomFlow({ initialInviteCode }: { readonly initialInviteCode
   return <RoomForm kind="join" title={message("room.joinTitle")} onSubmit={submit} pending={pending} feedback={feedback}>
     <TextField label={message("room.inviteCode")} value={inviteCode} onChange={setInviteCode} invite autoFocus />
     <TextField label={message("room.displayName")} value={displayName} onChange={setDisplayName} />
-    <button className={primaryButton} disabled={pending} type="submit">{pending ? message("room.operationPending") : message("room.submitJoin")}</button>
   </RoomForm>;
 }
 
 function RoomForm({ kind, title, onSubmit, pending, feedback, children }: { readonly kind: "create" | "join"; readonly title: string; readonly onSubmit: (event: FormEvent) => void; readonly pending: boolean; readonly feedback: string | null; readonly children: ReactNode }) {
+  const create = kind === "create";
   return <main className="rr-page rr-form-layout">
+    <div className="club-entry-copy">
+      <div className="club-eyebrow">
+        <ClubSuits />
+        {message(create ? "room.createEyebrow" : "room.joinEyebrow")}
+      </div>
+      <h1 aria-label={title}>{message(create ? "home.createRoom" : "home.joinRoom")}<i aria-hidden="true">。</i></h1>
+      <p>{message(create ? "room.createLead" : "room.joinLead")}</p>
+      <EntryArt create={create} />
+    </div>
     <aside className="rr-form-aside"><Link className="rr-nav-link text-sm" href="/">← {message("room.back")}</Link><h2>{message(kind === "create" ? "brand.createIntro" : "brand.joinIntro")}</h2><p className="rr-muted">{message(kind === "create" ? "brand.createDescription" : "brand.joinDescription")}</p><span className="rr-form-emblem" aria-hidden="true">{kind === "create" ? "♠" : "♦"}</span></aside>
     <section className="rr-panel"><header className="rr-form-header"><p className="rr-kicker">{message("brand.takeSeat")}</p><h1 className="rr-page-title">{title}</h1></header>
-      <form className="rr-form-grid" onSubmit={onSubmit} aria-busy={pending}>{children}</form>
+      <form className="rr-form-grid" onSubmit={onSubmit} aria-busy={pending}>
+        {children}
+        <button className={primaryButton} disabled={pending} type="submit">
+          {pending ? message("room.operationPending") : message(create ? "room.submitCreate" : "room.submitJoin")}
+          <span className="club-room-extra" aria-hidden="true"><ClubIcon name="arrow" size={20} /></span>
+        </button>
+      </form>
       {feedback !== null && <p className="rr-feedback rr-error mt-5" role="alert">{feedback}</p>}
+      <p className="club-entry-swap">
+        {message(create ? "room.toJoin" : "room.toCreate")}
+        <Link href={create ? "/join" : "/create"}>{message(create ? "home.joinRoom" : "home.createRoom")}</Link>
+      </p>
     </section>
   </main>;
+}
+
+function EntryArt({ create }: { readonly create: boolean }) {
+  const arc = useId();
+  return <div className="club-entry-art" aria-hidden="true">
+    <div className="club-entry-fan">
+      <span><ClubCard code="back" /></span>
+      <span><ClubCard code={create ? "As" : "back"} /></span>
+      <span><ClubCard code={create ? "Kh" : "Ah"} /></span>
+    </div>
+    <div className="club-entry-seal">
+      <b>♠</b>
+      <svg viewBox="0 0 100 100">
+        <defs><path id={arc} d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0" /></defs>
+        <text><textPath href={`#${arc}`} textLength="231">RIVER &amp; RAISE ★ POKER CLUB ★ </textPath></text>
+      </svg>
+    </div>
+  </div>;
 }
 
 function TextField({ label, value, onChange, autoFocus = false, invite = false }: { readonly label: string; readonly value: string; readonly onChange: (value: string) => void; readonly autoFocus?: boolean; readonly invite?: boolean }) {

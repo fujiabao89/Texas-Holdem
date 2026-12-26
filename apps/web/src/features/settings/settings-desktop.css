@@ -1,0 +1,201 @@
+@media (min-width: 1024px) {
+  .rr-settings.rr-page {
+    display: grid;
+    width: 88%;
+    max-width: 1180px;
+    margin-inline: auto;
+    grid-template-columns: minmax(320px, 0.82fr) minmax(0, 1.18fr);
+    grid-template-rows: auto auto 1fr;
+    padding: 48px 0 62px;
+    gap: 24px clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  .rr-settings header {
+    grid-column: 1/-1;
+  }
+  .settings-kicker {
+    width: 100%;
+    align-items: center;
+    gap: 14px;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+  }
+  .rr-settings h1 {
+    font: 900 clamp(44px, 4.6vw, 70px)/1.2 var(--display);
+    letter-spacing: -0.06em;
+  }
+  .rr-settings header a {
+    border: 2px solid;
+    border-radius: 99px;
+    background: var(--light);
+    padding: 10px 21px;
+    font-weight: 700;
+  }
+  .rr-settings header a:hover {
+    box-shadow: 2px 3px var(--ink);
+  }
+  .rr-settings .rr-panel,
+  .club-preferences {
+    background: var(--light);
+    color: var(--ink);
+    border: 2px solid;
+    border-radius: 25px;
+    box-shadow: 5px 7px var(--ink);
+  }
+  .rr-settings h2 {
+    font: 900 23px/1.2 var(--display);
+  }
+  .rr-settings .rr-panel p {
+    color: var(--muted);
+  }
+  .rr-settings .rr-panel :is(select, input) {
+    accent-color: var(--ink);
+  }
+  .rr-settings .rr-panel select {
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+  .rr-settings .rr-panel [role="switch"][aria-checked="true"] {
+    background: var(--green);
+  }
+  .rr-settings .rr-panel[aria-labelledby="rules-heading"] {
+    grid-row: 2/4;
+    grid-column: 2;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-block: 2px solid;
+    border-radius: 0;
+    padding: 22px 0 8px;
+  }
+  .rr-settings ol {
+    counter-reset: rule;
+    gap: 0;
+  }
+  .rr-settings li {
+    display: flex;
+    gap: 16px;
+    counter-increment: rule;
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .rr-settings li::before {
+    content: counter(rule, decimal-leading-zero);
+    font:
+      italic bold 18px/1.4 Georgia,
+      serif;
+    color: #bd3413;
+  }
+  .club-preferences {
+    padding: 0;
+    margin: auto;
+    background: var(--paper);
+    width: 490px;
+    max-height: 90dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  body:has(.club-preferences[open]) {
+    overflow: hidden;
+  }
+  .club-preferences::backdrop {
+    background: #16150ecc;
+    opacity: 0.69;
+    backdrop-filter: blur(3px);
+  }
+  .club-preferences > div {
+    padding: 28px 32px 32px;
+  }
+  .club-preferences :is(header, footer, .pref-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .club-preferences header {
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .club-preferences header button {
+    display: grid;
+    place-items: center;
+    margin: -6px -10px 0 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+  }
+  .club-preferences header button:hover {
+    background: #1917130d;
+  }
+  .club-preferences header small {
+    display: block;
+    font-size: 12px;
+    font-weight: 900;
+    color: #bc3416;
+    letter-spacing: 0.12em;
+    margin-bottom: 7px;
+  }
+  .club-preferences h2 {
+    font: 900 28px/1.2 var(--display);
+    letter-spacing: -1px;
+  }
+  .club-preferences .pref-row {
+    border-top: 1px solid var(--line);
+    padding: 18px 0;
+  }
+  .club-preferences .pref-row small,
+  .club-preferences footer {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .club-preferences .pref-row small {
+    display: block;
+    margin-top: 4px;
+  }
+  .club-preferences input {
+    accent-color: var(--ink);
+    cursor: pointer;
+    width: 127px;
+  }
+  .club-preferences button {
+    cursor: pointer;
+  }
+  .club-preferences [role="switch"] {
+    display: inline-flex;
+    padding: 4px;
+    height: 29px;
+    width: 51px;
+    background: #898579;
+    border-radius: 24px;
+  }
+  .club-preferences [role="switch"]::before {
+    content: "";
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: white;
+  }
+  .club-preferences [aria-checked="true"] {
+    background: var(--green);
+  }
+  .club-preferences [aria-checked="true"]::before {
+    transform: translateX(22px);
+  }
+  .club-preferences .pref-row button:not([role="switch"]),
+  .club-preferences a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+}

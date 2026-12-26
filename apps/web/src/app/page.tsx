@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { ClubIcon, ClubSuits } from "../components/club-art";
 import Link from "next/link";
 
 import { message } from "../messages/zh-CN";
@@ -8,6 +10,85 @@ export default function Home() {
   return (
     <main className="landing-page">
       <div className="wrap">
+        <section className="club-hero" aria-labelledby="club-title">
+          <div className="club-copy">
+            <div className="club-eyebrow">
+              <ClubSuits />
+              {message("club.eyebrow")}
+            </div>
+            <h1
+              id="club-title"
+              aria-label={
+                message("brand.headlineFirst") +
+                message("brand.headlineSecond") +
+                message("brand.headlineAccent")
+              }
+            >
+              {message("club.headline")}
+              <br />
+              <span>
+                {message("club.accent")}
+                <svg aria-hidden="true" viewBox="0 0 300 24">
+                  <path d="M3 19C65 3 183 -4 291 10Q302 13 289 14C199 9 106 11 7 23Q-2 24 3 19Z" />
+                </svg>
+              </span>
+              。
+            </h1>
+            <p>
+              {message("club.intro")}
+              <br />
+              {message("club.invite")}
+            </p>
+            <div className="club-actions">
+              <Link className="club-btn club-primary" href="/create">
+                <ClubIcon name="plus" />
+                {message("home.createRoom")}
+              </Link>
+              <Link
+                className="club-btn"
+                href="/join"
+                aria-label={message("home.joinRoom") + " · " + message("brand.haveCode")}
+              >
+                <ClubIcon name="enter" />
+                {message("home.joinRoom")}
+              </Link>
+            </div>
+          </div>
+          <div className="club-hero-art">
+            <Image
+              src="/images/club/dealer.png"
+              width={1536}
+              height={1152}
+              alt={message("club.dealer")}
+              unoptimized
+              loading="eager"
+            />
+          </div>
+        </section>
+        <section className="club-facts" aria-label={message("brand.features")}>
+          {(
+            [
+              ["people", "cards"],
+              ["room", "lock"],
+              ["chips", "chips"],
+            ] as const
+          ).map(([fact, spot]) => (
+            <div key={fact}>
+              <Image
+                className="club-spot"
+                src={`/images/club/${spot}.svg`}
+                width={96}
+                height={76}
+                alt=""
+                unoptimized
+              />
+              <div>
+                <h2>{message(`club.${fact}`)}</h2>
+                <p>{message(`club.${fact}Desc`)}</p>
+              </div>
+            </div>
+          ))}
+        </section>
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <div className="eyebrow">{message("brand.eyebrow")}</div>

@@ -1,0 +1,912 @@
+/* TEX-72. The same forms and room controls serve every breakpoint. */
+.club-room-extra,
+.club-entry-copy,
+.club-entry-swap,
+.lobby-club-mark,
+.club-room-navigation,
+.rr-lobby .lobby-avatar-art {
+  display: none;
+}
+.lobby-stage-end {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .club-room-extra {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .rr-form-layout :is(.rr-form-aside, .rr-form-header),
+  .rr-lobby-header h1,
+  .lobby-avatar-initial,
+  .lobby-code-mobile {
+    display: none;
+  }
+  .club-entry-copy,
+  .club-entry-swap,
+  .rr-lobby .lobby-avatar-art {
+    display: block;
+  }
+
+  /* Room entry */
+  .rr-page.rr-form-layout {
+    width: 88%;
+    max-width: 1130px;
+    min-height: calc(100dvh - var(--club-header));
+    grid-template-columns: 1fr 1.02fr;
+    align-items: center;
+    gap: 5%;
+    padding: clamp(24px, 4vh, 44px) 0;
+  }
+  .club-entry-copy i {
+    font-style: normal;
+    color: var(--orange);
+  }
+  .club-entry-copy h1 {
+    font: 900 clamp(44px, 4.6vw, 70px)/1.2 var(--display);
+    letter-spacing: -0.06em;
+    margin: 18px 0 14px;
+  }
+  .club-entry-copy p {
+    font-size: 19px;
+    color: #4a4338;
+  }
+  .club-entry-art {
+    position: relative;
+    width: min(84%, 440px);
+    height: clamp(250px, 36vh, 380px);
+    margin-top: 28px;
+  }
+  .club-entry-art::before,
+  .club-entry-art::after {
+    content: "✦";
+    position: absolute;
+    left: 80%;
+    top: 2%;
+    font: 56px/1 Georgia;
+  }
+  .club-entry-art::after {
+    font-size: 33px;
+    left: 0;
+    top: 16%;
+  }
+  .club-entry-fan {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding-right: 7%;
+    z-index: 1;
+  }
+  .club-entry-fan span {
+    width: min(36%, max(126px, 20.5vh));
+    aspect-ratio: 72/100;
+    flex: none;
+    border: 2px solid;
+    border-radius: 8%;
+    background: var(--light);
+    box-shadow: 1px 3px var(--ink);
+    transform-origin: bottom center;
+  }
+  .club-entry-fan span + span {
+    margin-left: -24%;
+  }
+  .club-entry-fan span:first-child {
+    transform: rotate(-20deg);
+  }
+  .club-entry-fan span:last-child {
+    transform: rotate(22deg);
+  }
+  .club-entry-seal {
+    position: absolute;
+    z-index: 2;
+    left: 60%;
+    bottom: 0;
+    width: 27%;
+    aspect-ratio: 1;
+    background: var(--orange);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    transform: rotate(15deg);
+    color: white;
+    display: grid;
+    place-items: center;
+    box-shadow: 1px 3px var(--ink);
+  }
+  .club-entry-seal b {
+    position: absolute;
+    font:
+      clamp(35px, 4.4vw, 62px)/1 "Times New Roman",
+      serif;
+  }
+  .club-entry-seal svg {
+    width: 100%;
+    font: 900 10.8px Arial;
+    letter-spacing: 0.9px;
+    fill: white;
+  }
+
+  .rr-form-layout .rr-panel,
+  .rr-lobby .lobby-side-card {
+    border: 2px solid var(--ink);
+    border-radius: 26px;
+    background: var(--light);
+    box-shadow: 5px 6px var(--ink);
+    padding: clamp(24px, 4vh, 48px) clamp(30px, 3.2vw, 52px);
+  }
+  .rr-form-layout :is(.rr-form-grid, .rr-form-group) {
+    gap: clamp(13px, 2vh, 21px) 20px;
+  }
+  .rr-form-layout .rr-form-group legend {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rr-form-layout .rr-field {
+    font-size: 15px;
+    color: var(--ink);
+    font-weight: bold;
+  }
+  .rr-form-layout .rr-field:has([autocomplete="nickname"]) {
+    position: relative;
+    padding-left: 102px;
+    min-height: 80px;
+    align-content: center;
+  }
+  .rr-form-layout .rr-field:has([autocomplete="nickname"])::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) rotate(-8deg);
+    width: 80px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid;
+    background: #ffce67 url("/images/club/club.svg") center/64% no-repeat;
+  }
+  .rr-form-layout .rr-form-grid > :first-child {
+    padding-bottom: clamp(18px, 2.8vh, 28px);
+    border-bottom: 1px solid #c1bba9;
+    margin-bottom: 0.6vh;
+  }
+  .rr-form-layout .rr-input,
+  .rr-lobby .lobby-editor-input {
+    border: 1.6px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 0;
+    height: clamp(44px, 6.5vh, 50px);
+    padding: 0 13px;
+    font-size: 16px;
+  }
+  .rr-form-layout .rr-input::placeholder {
+    color: var(--muted);
+    font-weight: normal;
+  }
+  .rr-form-layout .rr-input-code {
+    font:
+      bold 33px/1.3 "Courier New",
+      monospace;
+    letter-spacing: 0.45em;
+    padding-left: 0.7em;
+    height: 70px;
+    text-align: center;
+  }
+  .rr-input-code::placeholder {
+    letter-spacing: 0.12em;
+  }
+  .rr-form-layout .rr-input:focus,
+  .rr-lobby .lobby-editor-input:focus {
+    outline: 2px solid var(--orange);
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  .rr-form-layout .rr-button.rr-button-primary,
+  .rr-lobby .lobby-dock-primary button,
+  .rr-lobby .lobby-btn-green {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    border-radius: 100px;
+    border: 2px solid var(--ink);
+    background: var(--orange);
+    color: white;
+    padding: 0 14px;
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 1.2;
+    box-shadow: 1px 3px var(--ink);
+  }
+  .rr-form-layout .rr-button.rr-button-primary {
+    box-shadow: none;
+    margin-top: 8px;
+  }
+  .rr-form-layout .rr-button.rr-button-primary:hover:not(:disabled) {
+    box-shadow: 2px 4px var(--ink);
+  }
+  .club-entry-swap {
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 22px;
+  }
+  .club-entry-swap a,
+  .club-room-navigation a,
+  .lobby-dock a.club-room-extra {
+    font-weight: bold;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .club-entry-swap a {
+    margin-left: 6px;
+  }
+  .club-entry-swap a:hover,
+  .club-room-navigation a:hover,
+  .lobby-dock a.club-room-extra:hover {
+    color: #bf3115;
+  }
+
+  /* The three ticket sections share the grid with the table. Only the desktop
+     presentation changes. On compact screens the invitation remains in the stage. */
+  .rr-page.rr-lobby {
+    --ticket: clamp(305px, 25vw, 385px);
+    --aisle: clamp(26px, 4vw, 84px);
+    --room-pad: clamp(28px, 4.8vw, 92px);
+    --floor: max(648px, calc(100dvh - var(--club-header)));
+    max-width: 1860px;
+    display: block;
+    padding: 0 var(--room-pad) 52px;
+    position: relative;
+    min-height: var(--floor);
+  }
+  .rr-page.rr-lobby:not(:has(.lobby-workspace)) {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    font-size: 20px;
+  }
+  .rr-lobby-header {
+    position: absolute;
+    top: clamp(20px, 4.5vh, 50px);
+    justify-content: start;
+    gap: 18px;
+    max-width: calc(100% - var(--ticket) - 2 * var(--room-pad) - var(--aisle));
+    z-index: 2;
+  }
+  .rr-lobby-header:has(+ .lobby-locked-bar) {
+    position: static;
+    padding-block: 16px;
+  }
+  .rr-lobby .lobby-phase-badge,
+  .rr-lobby .lobby-metric-pill,
+  .rr-lobby .rr-status {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .rr-lobby .rr-status[data-connected="false"] {
+    color: #9b2e14;
+  }
+  .rr-lobby .rr-status::before {
+    width: 10px;
+    height: 10px;
+  }
+  .rr-lobby .rr-status[data-connected="true"]::before {
+    background: #238655;
+  }
+  .rr-lobby .lobby-metric-pill {
+    border-left: 1px solid #b2aa9a;
+    padding-left: 18px;
+  }
+  .rr-lobby .lobby-metric-pill strong {
+    font-family: inherit;
+  }
+  .lobby-head-metrics {
+    gap: 18px;
+  }
+  .lobby-metric-pill:nth-child(2) {
+    display: none;
+  }
+  .rr-lobby .lobby-workspace {
+    grid-template-columns: minmax(0, 1fr) var(--ticket);
+    grid-template-rows: minmax(24px, 1fr) auto auto auto minmax(24px, 1fr) auto;
+    gap: 0 var(--aisle);
+    align-items: stretch;
+  }
+  .lobby-stage,
+  .lobby-stage-card,
+  .lobby-table-wrap,
+  .lobby-sidebar {
+    display: contents;
+  }
+  .lobby-felt-frame,
+  .lobby-stage-end {
+    grid-area: 1 / 1 / 6 / 2;
+  }
+  .lobby-felt-frame {
+    display: grid;
+    place-items: center;
+    min-height: var(--floor);
+    padding: 0;
+  }
+  .club-room-navigation,
+  .lobby-stage-end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .lobby-stage-end {
+    align-self: end;
+    min-height: 46px;
+    margin-bottom: clamp(12px, 2.5vh, 32px);
+  }
+  .club-room-navigation a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .lobby-stage-end .rr-feedback {
+    padding: 10px 16px;
+    max-width: 76%;
+    background: var(--ink);
+    color: white;
+    border: 0;
+    border-radius: 28px;
+  }
+  .lobby-felt-area {
+    width: 84%;
+    max-width: none;
+    aspect-ratio: auto;
+    height: clamp(325px, min(44vh, 31vw), 495px);
+  }
+  .lobby-felt {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: radial-gradient(ellipse at 52% 40%, #247663, #11594b 72%, #0c443c);
+    box-shadow:
+      0 0 0 3px #171915,
+      0 0 0 5px #bf9358,
+      0 0 0 16px #2d2b25,
+      0 0 0 19px #171712,
+      0 7px 0 19px #171712,
+      0 19px 30px 9px #30260930,
+      inset 0 5px 27px #001c1460;
+  }
+  .lobby-felt-stitch {
+    inset: 13px;
+    border: 1px solid #efdb9a85;
+  }
+  .lobby-felt-stitch::before,
+  .lobby-felt::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .lobby-felt-stitch::before {
+    inset: -26px;
+    border: 1px dashed #f8e2b957;
+  }
+  .lobby-felt::after {
+    inset: 0;
+    background: var(--club-grain);
+    mix-blend-mode: soft-light;
+    opacity: 0.38;
+  }
+  .lobby-club-mark {
+    display: block;
+    text-align: center;
+    font: clamp(23px, min(2.7vw, 4.6vh), 44px)/1.3 var(--serif);
+    transform: skew(-7deg);
+    color: var(--paper);
+    letter-spacing: -0.05em;
+    opacity: 0.36;
+  }
+  .lobby-club-mark::before {
+    content: "";
+    display: block;
+    width: 1.8em;
+    aspect-ratio: 1;
+    margin: 0 auto 3px;
+    background: url("/images/club/club.svg") center/contain no-repeat;
+    filter: invert(1) sepia(0.65);
+  }
+  .lobby-club-mark small {
+    font: bold 11px/1.7 Arial;
+    display: block;
+    letter-spacing: 0.25em;
+  }
+  .lobby-seat-slot {
+    transform: translate(-50%, -50%);
+  }
+  .rr-lobby .lobby-seat-empty,
+  .rr-lobby button.lobby-seat-empty:hover:not(:disabled) {
+    display: grid;
+    place-items: center;
+    width: clamp(88px, 7vw, 110px);
+    min-height: 88px;
+    padding: 12px 0;
+    border-radius: 21px;
+    background: #174c41;
+    color: var(--light);
+    border: 2px dashed var(--paper);
+    box-shadow: 0 0 0 3px #174c41;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .rr-lobby button.lobby-seat-empty:hover:not(:disabled) {
+    background: #126951;
+  }
+  .lobby-seat-empty .club-room-extra {
+    flex-direction: column;
+  }
+  .lobby-empty-number,
+  button.lobby-seat-empty .lobby-empty-copy {
+    display: none;
+  }
+  .rr-lobby .lobby-seat-empty .lobby-empty-label {
+    color: inherit;
+    font-size: 14px;
+  }
+
+  .lobby-stage {
+    --face: clamp(60px, min(5.3vw, 9.3vh), 85px);
+    --identity: clamp(96px, 9vw, 140px);
+  }
+  .lobby-stage[data-compact="true"] {
+    --face: clamp(48px, min(4.7vw, 7vh), 66px);
+    --identity: clamp(84px, 7.8vw, 115px);
+  }
+  .rr-lobby .lobby-seat-card {
+    --card: var(--light);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: var(--identity);
+    margin-top: 4px;
+    padding: 0 6px 6px;
+    border: 2px solid var(--ink);
+    border-radius: 21px;
+    box-shadow: 1px 4px var(--ink);
+    background: var(--card);
+    color: var(--ink);
+  }
+  .rr-lobby .lobby-seat-card[data-self="true"] {
+    --card: #ffce67;
+  }
+  .rr-lobby .lobby-seat-card .lobby-avatar {
+    width: var(--face);
+    height: var(--face);
+    margin-top: -24px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+  .rr-lobby .lobby-avatar-art {
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .rr-lobby .lobby-presence {
+    border: 1px solid var(--ink);
+    right: 0;
+    bottom: 3px;
+  }
+  .lobby-seat-body {
+    width: 100%;
+  }
+  .rr-lobby .lobby-seat-card .lobby-seat-name {
+    font-size: clamp(14px, 1.15vw, 16px);
+    justify-content: center;
+    gap: 0;
+  }
+  .rr-lobby .lobby-badge-self {
+    font-size: inherit;
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+  .rr-lobby .lobby-badge-self::before {
+    content: " · ";
+    white-space: pre;
+  }
+  .rr-lobby .lobby-badge-host {
+    position: absolute;
+    top: -43px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-6deg);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--ink);
+    color: #ffe8b0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .rr-lobby .lobby-seat-stack {
+    display: none;
+  }
+  .rr-lobby .lobby-seat-card .lobby-seat-pending-tag {
+    position: static;
+    background: none;
+    border: 0;
+    color: #77380a;
+    padding: 0;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+  /* The ready line extends the seat below the name without covering the card. */
+  .rr-lobby .lobby-seat-card[data-ready="true"] {
+    margin-bottom: 24px;
+    border-bottom: 0;
+    border-radius: 21px 21px 0 0;
+    box-shadow: 1px 0 var(--ink);
+  }
+  .rr-lobby .lobby-seat-slot .lobby-seat-card .lobby-ready-chip {
+    inset: 100% -2px auto;
+    transform: none;
+    border: 2px solid var(--ink);
+    border-top: 0;
+    height: 24px;
+    padding: 0 0 6px;
+    border-radius: 0 0 21px 21px;
+    color: #10523b;
+    background: var(--card);
+    font-size: 13px;
+    letter-spacing: 0;
+    box-shadow:
+      0 -1px var(--card),
+      1px 4px var(--ink);
+  }
+  .lobby-ready-chip-label {
+    display: none;
+  }
+
+  /* Ticket */
+  .lobby-plaque,
+  .rr-lobby .lobby-side-card[aria-labelledby="config-heading"],
+  .rr-lobby .lobby-dock {
+    grid-column: 2;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    border-radius: 0;
+    background: var(--light);
+    border: 2px solid var(--ink);
+    border-block: none;
+    box-shadow: 5px 0 var(--ink);
+    padding: 0 9%;
+    align-self: stretch;
+  }
+  .lobby-plaque {
+    position: relative;
+    inset: auto;
+    transform: none;
+    grid-row: 2;
+    border-top: 2px solid;
+    border-bottom: 1.6px dashed #aaa498;
+    border-radius: 26px 26px 0 0;
+    padding-block: clamp(18px, 2.8vh, 36px);
+    box-shadow: 5px 0 var(--ink);
+  }
+  .lobby-plaque::before,
+  .lobby-plaque::after {
+    content: "";
+    width: 20px;
+    height: 32px;
+    position: absolute;
+    bottom: -17px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-left: 0;
+    left: -3px;
+    border-radius: 0 50px 50px 0;
+  }
+  .lobby-plaque::after {
+    left: auto;
+    right: -3px;
+    transform: rotate(180deg);
+    box-shadow: -6px 0 var(--paper);
+  }
+  .lobby-plaque-card {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    backdrop-filter: none;
+  }
+  .lobby-plaque-main {
+    display: grid;
+    justify-content: center;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: clamp(7px, 1.2vh, 14px) 10px;
+  }
+  .lobby-plaque-code-group,
+  .lobby-plaque-copy {
+    display: contents;
+  }
+  .lobby-plaque-kicker,
+  .lobby-plaque-paused,
+  .lobby-copy-link {
+    grid-column: 1 / -1;
+    color: var(--ink);
+    justify-self: center;
+  }
+  .lobby-plaque-kicker .club-room-extra {
+    display: grid;
+    font-size: 19px;
+    letter-spacing: 0.08em;
+    font-weight: bold;
+  }
+  .lobby-plaque-kicker small {
+    font-size: 12px;
+    color: #bb3016;
+    letter-spacing: 0.12em;
+    font-weight: 900;
+  }
+  .lobby-plaque-paused {
+    font-size: 14px;
+  }
+  .rr-lobby .rr-invite-code {
+    color: var(--ink);
+    font:
+      bold clamp(35px, 3.2vw, 51px)/1.3 "Courier New",
+      monospace;
+    letter-spacing: 0.07em;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .lobby-plaque .lobby-copy-button,
+  .rr-lobby .lobby-inline-toggle,
+  .lobby-dock-secondary .lobby-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+    background: none;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 0;
+    min-height: 30px;
+    min-width: 28px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .lobby-plaque .lobby-copy-link {
+    color: #413d32;
+    font-weight: normal;
+    text-decoration: none;
+  }
+  .lobby-plaque .lobby-copy-button:hover:not(:disabled),
+  .rr-lobby .lobby-inline-toggle:hover:not(:disabled),
+  .lobby-dock-secondary .lobby-btn-outline:hover:not(:disabled) {
+    background: none;
+    color: #bf3115;
+  }
+  .lobby-plaque-meta {
+    display: none;
+  }
+  .lobby-plaque-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .rr-lobby .lobby-side-card[aria-labelledby="config-heading"] {
+    grid-row: 3;
+    gap: clamp(12px, 2vh, 24px);
+    padding-block: clamp(17px, 2.5vh, 32px);
+  }
+  .rr-lobby .lobby-side-card h2 {
+    font-size: 19px;
+  }
+  .lobby-structure-grid {
+    grid-template-columns: 1fr;
+    gap: clamp(6px, 1.2vh, 14px);
+  }
+  .lobby-structure-grid .lobby-structure-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .lobby-structure-cell dt {
+    font-size: 15px;
+    color: var(--muted);
+    flex: none;
+  }
+  .lobby-structure-cell dd {
+    font-size: 15px;
+    font-family: inherit;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .lobby-rules-editor label {
+    min-width: 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .rr-lobby .lobby-editor-input {
+    height: 42px;
+    padding: 0 8px;
+  }
+  .rr-lobby .lobby-rules-editor .lobby-btn-outline {
+    background: var(--paper);
+    border: 1px solid;
+    border-radius: 30px;
+    font-size: 14px;
+  }
+  .rr-lobby .lobby-btn-green {
+    min-height: 42px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #ffce67;
+  }
+  .rr-lobby .lobby-dock,
+  .rr-lobby
+    .lobby-workspace[data-locked="true"]
+    .lobby-side-card[aria-labelledby="config-heading"] {
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0 0 26px 26px;
+    box-shadow:
+      5px 6px var(--ink),
+      5px 0 var(--ink);
+    padding-bottom: clamp(16px, 2.5vh, 28px);
+  }
+  .rr-lobby .lobby-dock {
+    grid-row: 4;
+    margin: 0;
+    display: grid;
+    justify-content: stretch;
+    gap: clamp(10px, 1.7vh, 18px);
+  }
+  .lobby-dock-secondary {
+    justify-content: space-between;
+    padding-top: clamp(10px, 1.7vh, 20px);
+    color: var(--green);
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: bold;
+    gap: 10px;
+  }
+  .lobby-dock-secondary > span {
+    margin-right: auto;
+  }
+  .lobby-dock-primary {
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .rr-lobby .lobby-dock-primary button {
+    flex: 1;
+    padding: 0 4px;
+  }
+  .rr-lobby .lobby-dock-primary .lobby-ready-button[data-ready="true"] {
+    background: var(--light);
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .rr-lobby .lobby-dock-primary button:disabled {
+    background: #e2dbce;
+    color: #5b564d;
+    box-shadow: none;
+    border-color: #847f75;
+  }
+  .rr-lobby .lobby-dock-primary button:hover:not(:disabled) {
+    box-shadow: 2px 5px var(--ink);
+  }
+  .lobby-dock a.club-room-extra {
+    justify-self: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Roster and complete start conditions, accessible from the links on the first screen. */
+  .rr-lobby .lobby-side-card:not([aria-labelledby="config-heading"]) {
+    align-self: start;
+    padding: 24px;
+    gap: 20px;
+  }
+  .lobby-side-card[aria-labelledby="members-heading"] {
+    grid-area: 6 / 1;
+  }
+  .lobby-side-card[aria-labelledby="checklist-heading"] {
+    grid-area: 6 / 2;
+  }
+  .lobby-member-list {
+    grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+    column-gap: 20px;
+  }
+  .rr-lobby .lobby-member-row {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rr-lobby .lobby-member-avatar {
+    width: 40px;
+    height: 40px;
+    background: #ffce67;
+    border: 2px solid;
+    font-size: 16px;
+  }
+  .lobby-member-name {
+    font-size: 16px;
+  }
+  .lobby-member-meta,
+  .lobby-member-count,
+  .lobby-check-item {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .lobby-member-tag,
+  .lobby-checklist-badge,
+  .lobby-subgroup-title {
+    font-size: 13px;
+  }
+  .lobby-check-reasons {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .lobby-kick-button {
+    padding: 6px 10px;
+    border-radius: 24px;
+    border: 1px solid;
+    font-size: 14px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1270px) {
+  .rr-page.rr-lobby {
+    --room-pad: 3vw;
+    --aisle: 2.7vw;
+  }
+  .lobby-stage {
+    --identity: 98px;
+    --face: 60px;
+  }
+  .lobby-stage[data-compact="true"] {
+    --identity: 84px;
+    --face: 48px;
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rr-site:not([data-reduced-motion="true"]) .club-entry-fan span {
+    transition: transform 0.35s;
+  }
+  .rr-site:not([data-reduced-motion="true"]) .club-entry-fan:hover span:first-child {
+    transform: rotate(-28deg);
+  }
+  .rr-site:not([data-reduced-motion="true"]) .club-entry-fan:hover span:last-child {
+    transform: rotate(31deg);
+  }
+}

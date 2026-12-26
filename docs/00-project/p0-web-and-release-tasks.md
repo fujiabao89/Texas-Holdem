@@ -1,6 +1,6 @@
 # P0 任务卡：Web 前端、验证、部署与发布
 
-> 覆盖 Linear TEX-23 至 TEX-30，以及 TEX-39 至 TEX-43。前端只展示服务端权威状态并提交请求，不能自行裁决扑克结果；部署链的实时状态、评论和依赖以 Linear 为准。
+> 覆盖 Linear TEX-23 至 TEX-30，TEX-39 至 TEX-43，以及 TEX-72。前端只展示服务端权威状态并提交请求，不能自行裁决扑克结果；部署链的实时状态、评论和依赖以 Linear 为准。
 
 ## TEX-23：前端基础
 
@@ -125,3 +125,9 @@
 - **完成标准**：TEX-39 子任务全部通过；100 Room/1,000 WS 的 SLO 与 130/1,300 安全余量具备同 SHA 的目标机证据；无未处置 P0/P1 缺陷、隐藏信息泄露、不可恢复持久化故障或未送达 P0 告警。任何候选代码、锁文件、部署/数据库/外部服务配置变更都必须重跑受影响证据。
 - **输出**：Release Candidate 证据索引、P0/P1 缺陷和剩余风险、成本/容量结论、Codex 的 Go/Conditional Go/No-Go 建议及用户最终决定。
 - **权威参考**：《德州扑克项目总规划》§9、`docs/04-game-server-architecture.md` §10、§13、`docs/05-operations/`、`docs/06-testing-strategy.md` §9～§12。
+
+## TEX-72 桌面插画版
+
+- [TEX-72](https://linear.app/texas-holdem/issue/TEX-72) 对应 `refactor/TEX-72-river-raise-desktop`，用户直接委派 Codex 实现，基于 main 的 `372d97a0`。
+- 范围涵盖 PC 首页、玩法指南、牌型、建房与加入、大厅、牌桌、设置、历史和赛果。保留既有 HTTP、WebSocket 和服务端权威状态，手机端不重构。
+- 验收要求包括桌面布局无碰撞、原有操作流可达、真实联机与重连后投影一致、历史及复玩按权限展示。见[前端规格 §6](../05-frontend-spec.md#6-页面规格)和[验收记录](../03-engineering/TEX-72-acceptance.md)。

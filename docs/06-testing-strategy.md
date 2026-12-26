@@ -231,6 +231,8 @@ AI 接入边界见 04 §14（AI 只能选择 Engine 合法 Action）；成本与
 
 ## 9. UI E2E 与人工验收
 
+TEX-72 的桌面断点、座位头像、下注面板、分街教学、牌面可读性和偏好弹窗复用现有 UI 套件。真实套件用三个独立上下文验证翻牌后刷新、权威公共牌与历史详情，见[场景说明](../tests/e2e/real/README.md)。不修改重试、失败证据、可访问性或实机验收门槛。
+
 **真实链路套件（TEX-28 已落地，`tests/e2e/real/`，`pnpm test:e2e:real`）**：mock WS 投影注入的 `tests/e2e/`（含冒烟与失败产物）验证前端投影与交互；`real/` 套件走完整真实链路——真实浏览器（每玩家独立 BrowserContext，身份与 sessionStorage 隔离）→ 真实 `apps/web` → 真实本地 `game-server` → 真实 PostgreSQL。约束与边界：
 
 - 每次运行生成唯一 `runId` 并创建隔离数据库 Schema（迁移先行），teardown 终止本运行连接并清理 Schema；无 `TEX_TEST_DATABASE_URL` 时启动器直接失败，禁止静默降级。
