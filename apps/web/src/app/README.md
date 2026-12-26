@@ -19,3 +19,5 @@ TEX-46：`features/poker-table/poker-table.css` 的**牌桌路由专属**站点�
 TEX-49 复用原赛果与 Lobby 路由：重开成功进入 `/room/[roomId]`；Lobby 在新 Tournament 的 RoomSnapshot/GameSnapshot ID 匹配后自动进入 `/room/[roomId]/table`。旧赛果 URL 与其历史入口继续独立可访问。
 
 TEX-68 的大厅响应式布局由 `river-and-raise.css` 管理。紧凑桌盘与操作坞尺寸见 [Lobby 说明](../features/lobby/README.md)。
+
+TEX-72 在 `globals.css` 中先导入原基础样式，再导入 `club-desktop.css` 与功能目录中的桌面样式。首页保留 #how 引导与开始一局弹窗，桌面另有创建和加入直达入口。`guide/page.tsx` 使用固定示例演示翻牌前至摊牌，`ranks/page.tsx` 复用牌桌的 HAND_LADDER_TIERS。两者不创建对局状态。新入口见[前端规格 §4.2、§6](../../../../docs/05-frontend-spec.md)。

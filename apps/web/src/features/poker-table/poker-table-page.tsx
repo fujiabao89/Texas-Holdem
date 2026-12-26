@@ -22,6 +22,8 @@ import {
   wagerStep,
   type WagerRange,
 } from "../betting/amounts";
+import { ClubAvatar, ClubCard, ClubIcon } from "../../components/club-art";
+import { SettingsDialog } from "../settings/settings-page-content";
 import { HandHistoryDrawer } from "../hand-history/hand-history-drawer";
 import { errorMessage, formatMessage, message, type MessageKey } from "../../messages/zh-CN";
 import { useAudioController } from "../../audio/use-audio-controller";
@@ -54,6 +56,7 @@ import {
   type Point,
 } from "./event-feedback";
 import {
+  HAND_LADDER_TIERS,
   DesktopHandRankingLadder,
   MobileHandRankingDrawer,
   MobileHandRankingTrigger,
@@ -97,6 +100,7 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
   const [tableElement, setTableElement] = useState<HTMLDivElement | null>(null);
   const [deckElement, setDeckElement] = useState<HTMLDivElement | null>(null);
   const wasDisconnected = useRef(false);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasHistoryOpen = useRef(false);
@@ -356,6 +360,9 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
     presentation.holeDeal !== null && game.handId === presentation.holeDeal.handId;
   const displayedHandTier = stagedViewerDeal ? null : (game.viewer.currentHandTier ?? null);
 
+  const viewerTier = HAND_LADDER_TIERS.find((entry) => entry.tier === displayedHandTier);
+  const lastActions = seatActions(game, state.currentHandEvents);
+
   return (
     <TableFrame reducedMotion={presentation.reducedMotion} layout={tableLayout(occupiedSeats)}>
       {headingSlot !== null &&
@@ -409,6 +416,8 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
                 ref={historyButtonRef}
                 type="button"
               >
+                <ClubIcon className="club-table-art" name="history" size={19} />
+                <span className="club-table-art">{message("history.open")}</span>
                 <svg
                   aria-hidden="true"
                   className="rr-header-icon"
@@ -469,6 +478,11 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
               <Link
                 className="rr-header-tool-btn"
                 href="/settings"
+                onNavigate={(event) => {
+                  if (!window.matchMedia(desktopQuery).matches) return;
+                  event.preventDefault();
+                  setPreferencesOpen(true);
+                }}
                 aria-label={message("navigation.settings")}
                 title={message("navigation.settings")}
               >
@@ -486,6 +500,14 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
                 <span className="rr-header-tool-label">{message("table.header.rulesShort")}</span>
+              </Link>
+              <Link
+                className="rr-header-tool-btn club-table-art"
+                href="/"
+                title={message("room.back")}
+                aria-label={message("room.back")}
+              >
+                <ClubIcon name="exit" />
               </Link>
             </div>
             <ConnectionStatus connectionState={connectionState} syncing={state.actionsDisabled} />
@@ -534,6 +556,11 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
                   }
                   className="table-pot-total rounded-full bg-amber-300/85 px-2.5 py-1 text-[10px] font-bold text-amber-950 shadow-sm sm:px-3 sm:text-xs"
                 >
+                  <span className="club-table-art club-pot-chips" aria-hidden="true">
+                    <ChipPile count={4} />
+                    <ChipPile count={6} />
+                    <ChipPile count={2} />
+                  </span>
                   <span className="table-pot-label">{message("table.pot")}</span>
                   <strong>
                     {game.pots
@@ -602,6 +629,12 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
                     player={player}
                     seat={seat}
                     slot={seatSlots[seat] ?? null}
+                    lastAction={player === null ? undefined : lastActions.get(player.playerId)}
+                    tierName={
+                      player?.playerId === game.viewer.playerId && viewerTier
+                        ? message(viewerTier.nameKey)
+                        : null
+                    }
                     key={seat}
                   />
                 ))}
@@ -624,6 +657,7 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
                         key={player.playerId}
                       >
                         <span aria-hidden="true" className="table-bet-chip" />
+                        <ChipPile count={3} />
                         {player.streetBet.toLocaleString("zh-CN")}
                       </span>
                     );
@@ -799,6 +833,7 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
           onClose={() => setMobileLadderOpen(false)}
         />
       )}
+      {preferencesOpen && <SettingsDialog onClose={() => setPreferencesOpen(false)} />}
       {historyOpen && (
         <HandHistoryDrawer
           key={canonicalGame.tournamentId}
@@ -809,6 +844,13 @@ export function PokerTablePage({ roomId }: { readonly roomId: string }) {
       )}
     </TableFrame>
   );
+}
+
+const desktopQuery = "(min-width: 1024px) and (min-height: 501px)";
+function watchTableWidth(update: () => void) {
+  const query = window.matchMedia(desktopQuery);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
 }
 
 function BettingControls({
@@ -846,10 +888,20 @@ function BettingControls({
   readonly onSetAllInConfirm: (value: boolean) => void;
   readonly onUseTimeBank: () => void;
 }) {
-  const currentRange = rangeForMode;
+  // The desktop rail previews the very same range the editor uses. A slider,
+  // preset or chip selection opens that draft without submitting a command.
+  const desktop = useSyncExternalStore(
+    watchTableWidth,
+    () => window.matchMedia(desktopQuery).matches,
+    () => false,
+  );
+  const currentRange = rangeForMode ?? (actionsEnabled && desktop ? wagerRange(legal) : null);
+  const preview = rangeForMode === null;
   const step = wagerStep(game.blindLevel.bigBlind);
   const displayedAmount =
-    currentRange === null ? 0 : clampWager(amount ?? currentRange.min, currentRange);
+    currentRange === null
+      ? 0
+      : clampWager(preview ? currentRange.min : (amount ?? currentRange.min), currentRange);
   const exactNumber = Number(exactAmount);
   const exactValid =
     currentRange !== null &&
@@ -875,7 +927,7 @@ function BettingControls({
   };
   return (
     <section
-      data-wager-open={currentRange !== null}
+      data-wager-open={!preview}
       data-all-in-confirm={allInConfirm}
       className="rr-betting-panel table-controls-enter relative z-20 grid w-full gap-2"
       aria-labelledby="actions-heading"
@@ -908,21 +960,21 @@ function BettingControls({
                 onClick={() => onAction({ type: "CALL" })}
               />
             )}
-            {legal.canBet && (
+            {legal.canBet && preview && (
               <ActionButton
                 tone="bet"
                 label={message("betting.bet")}
                 onClick={() => onSelectMode("BET")}
               />
             )}
-            {legal.canRaise && (
+            {legal.canRaise && preview && (
               <ActionButton
                 tone="bet"
                 label={message("betting.raise")}
                 onClick={() => onSelectMode("RAISE")}
               />
             )}
-            {legal.canAllIn && (
+            {legal.canAllIn && preview && (
               <ActionButton
                 tone="allIn"
                 label={
@@ -998,16 +1050,21 @@ function BettingControls({
             </output>
           </div>
           <div className="table-wager-meta flex flex-wrap items-center gap-2">
-            <button
-              className="table-wager-back min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50"
-              onClick={() => onSelectMode(null)}
-              type="button"
-            >
-              {message("betting.backToActions")}
-            </button>
+            {!preview && (
+              <button
+                className="table-wager-back min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50"
+                onClick={() => onSelectMode(null)}
+                type="button"
+              >
+                {message("betting.backToActions")}
+              </button>
+            )}
             <button
               className="table-wager-exact-toggle min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50"
-              onClick={onToggleExact}
+              onClick={() => {
+                if (preview) onSelectMode(currentRange.kind);
+                onToggleExact();
+              }}
               type="button"
             >
               {message("betting.openExactInput")}
@@ -1032,7 +1089,7 @@ function BettingControls({
               )}
             </label>
           )}
-          {legal.canAllIn && (
+          {legal.canAllIn && !preview && (
             <div className="table-wager-allin">
               <ActionButton
                 tone="allIn"
@@ -1047,20 +1104,59 @@ function BettingControls({
               />
             </div>
           )}
-          <ActionButton
-            tone="bet"
-            label={
-              currentRange.kind === "BET"
-                ? formatMessage("betting.submitBet", { amount: displayedAmount })
-                : formatMessage("betting.submitRaise", { amount: displayedAmount })
-            }
-            disabled={showExactInput && !exactValid}
-            onClick={submitAmount}
-          />
+          {!preview && (
+            <ActionButton
+              tone="bet"
+              label={
+                currentRange.kind === "BET"
+                  ? formatMessage("betting.submitBet", { amount: displayedAmount })
+                  : formatMessage("betting.submitRaise", { amount: displayedAmount })
+              }
+              disabled={showExactInput && !exactValid}
+              onClick={submitAmount}
+            />
+          )}
         </div>
       )}
     </section>
   );
+}
+
+function ChipPile({ count }: { readonly count: number }) {
+  return (
+    <span className="club-table-art club-chip-pile" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <i key={index} style={{ bottom: index * 12 + "%" }} />
+      ))}
+    </span>
+  );
+}
+
+// Restrict the static action captions to events already reached on this hand.
+// A new street clears betting captions. Fold and all-in last until the hand ends.
+function seatActions(game: GameSnapshot, events: readonly AppliedHandEvent[]) {
+  const actions = new Map<string, AppliedHandEvent["event"]>();
+  for (const entry of events) {
+    if (entry.handId !== game.handId || BigInt(entry.sequence) > BigInt(game.sequence)) continue;
+    const event = entry.event;
+    switch (event.type) {
+      case "FLOP_DEALT":
+      case "TURN_DEALT":
+      case "RIVER_DEALT":
+        for (const [id, last] of actions) {
+          if (last.type !== "PLAYER_ALL_IN" && last.type !== "PLAYER_FOLDED") actions.delete(id);
+        }
+        break;
+      case "PLAYER_FOLDED":
+      case "PLAYER_ALL_IN":
+      case "PLAYER_CHECKED":
+      case "PLAYER_CALLED":
+      case "PLAYER_BET":
+      case "PLAYER_RAISED":
+        actions.set(event.payload.playerId, event);
+    }
+  }
+  return actions;
 }
 
 function SeatCard({
@@ -1074,6 +1170,8 @@ function SeatCard({
   player,
   seat,
   slot,
+  lastAction,
+  tierName,
 }: {
   readonly game: GameSnapshot;
   readonly currentActorPlayerId: string | null;
@@ -1085,6 +1183,8 @@ function SeatCard({
   readonly player: GameSnapshot["players"][number] | null;
   readonly seat: number;
   readonly slot: number | null;
+  readonly lastAction: AppliedHandEvent["event"] | undefined;
+  readonly tierName: string | null;
 }) {
   if (player === null || slot === null)
     return <span className="sr-only">{formatMessage("table.seat", { position: seat + 1 })}</span>;
@@ -1136,6 +1236,8 @@ function SeatCard({
     <article
       style={seatPosition(slot)}
       data-seat={seat}
+      data-folded={lastAction?.type === "PLAYER_FOLDED"}
+      data-awarded={award !== null}
       data-seat-slot={slot}
       data-viewer={viewer}
       data-active={active ? "true" : "false"}
@@ -1176,6 +1278,7 @@ function SeatCard({
               : ({ "--feedback-duration": `${playerEvent.durationMs}ms` } as CSSProperties)
           }
         >
+          <ClubAvatar seat={player.seat} className="club-table-art club-portrait" />
           {hasDealerBadge && (
             <span data-seat-badges className="rr-viewer-dealer-anchor">
               <span
@@ -1200,6 +1303,7 @@ function SeatCard({
                   ●{" "}
                 </span>
                 {player.displayName}
+                <span className="club-table-art"> · {message("table.you")}</span>
               </strong>
               {blindBadges.length > 0 && (
                 <span data-seat-badges className="rr-viewer-blinds">
@@ -1252,6 +1356,7 @@ function SeatCard({
               : ({ "--feedback-duration": `${playerEvent.durationMs}ms` } as CSSProperties)
           }
         >
+          <ClubAvatar seat={player.seat} className="club-table-art club-portrait" />
           <span data-seat-name-row className="flex items-center justify-center gap-0.5">
             {badges.length > 0 && (
               <span data-seat-badges className="flex shrink-0 items-center gap-0.5">
@@ -1302,6 +1407,12 @@ function SeatCard({
         >
           {eventText}
         </span>
+      )}
+      {tierName && !status && lastAction?.type !== "PLAYER_FOLDED" && (
+        <span className="club-table-art club-my-tier">{tierName}</span>
+      )}
+      {!eventText && !status && !active && lastAction && (
+        <span className="club-table-art club-last-action">{actionFeedback(lastAction)}</span>
       )}
       {status !== null && <span className="table-seat-status">{status}</span>}
     </article>
@@ -1554,6 +1665,7 @@ function CardBack({
       >
         ♠
       </span>
+      <ClubCard code="back" className="club-table-art" />
     </span>
   );
 }
@@ -1589,6 +1701,7 @@ function CardPips({
 }) {
   const suit = cardSuit(card);
   const layout = pipLayouts[card.rank];
+  const code = card.rank + card.suit.charAt(0).toLowerCase();
   return (
     <span
       aria-hidden="true"
@@ -1612,13 +1725,15 @@ function CardPips({
           data-card-pip
           className="table-card-ace absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 leading-none"
         >
-          {suit}
+          <span>{suit}</span>
+          <ClubCard code={code} className="club-table-art" />
         </span>
       ) : (
         <span
           data-card-court
           className="table-card-court absolute inset-[8%_20%] grid place-content-center justify-items-center rounded-sm border bg-white/55 leading-none"
         >
+          <ClubCard code={code} className="club-table-art" />
           <span>{card.rank}</span>
           <span>{suit}</span>
         </span>

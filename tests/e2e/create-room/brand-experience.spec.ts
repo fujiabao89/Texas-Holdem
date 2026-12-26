@@ -78,6 +78,14 @@ test("历史抽屉约束键盘焦点，Esc 返回牌桌且不提交动作", asyn
   );
   const table = await installTable(page);
   await table.open();
+  const settings = page.getByRole("link", { name: "设置与规则" });
+  await settings.click();
+  const prefs = page.getByRole("dialog", { name: "偏好设置" });
+  await expect(prefs).toBeVisible();
+  await expect(page).toHaveURL(/\/table$/);
+  await page.keyboard.press("Escape");
+  await expect(prefs).not.toBeVisible();
+  await expect(settings).toBeFocused();
   const opener = page.getByRole("button", { name: "牌局记录", exact: true });
   await opener.click();
   const dialog = page.getByRole("dialog", { name: "牌局记录", exact: true });
@@ -127,4 +135,46 @@ test("赛果页按服务端排名展示冠军并适配手机", async ({ page }, 
   );
   expect((await scanAxeViolations(page, { minImpact: "serious" })).map(({ id }) => id)).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath("result-mobile.png"), fullPage: true });
+});
+
+test("TEX-72 桌面玩法分街演示、牌型示例与设备偏好不触发入局", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const mutations: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().includes("/api/v1/"))
+      mutations.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "创建房间", exact: true })).toHaveAttribute(
+    "href",
+    "/create",
+  );
+  await page.getByRole("button", { name: "关闭音效" }).click();
+  await page.getByRole("button", { name: "设置与规则" }).click();
+  const prefs = page.getByRole("dialog", { name: "偏好设置" });
+  await expect(prefs.getByRole("switch", { name: "全局音效" })).not.toBeChecked();
+  await prefs.getByRole("switch", { name: "减少动态效果" }).click();
+  await prefs.getByRole("button", { name: "查看牌型大小" }).click();
+  await expect(page).toHaveURL(/\/ranks$/);
+  await expect(page.getByRole("listitem")).toHaveCount(10);
+  await expect(page.locator(".club-mini-cards use")).toHaveCount(50);
+  await expect(page.locator(".club-mini-cards use").nth(4)).toHaveAttribute(
+    "href",
+    "/cards/deck.svg#card-Ts",
+  );
+  await expect(await scanAxeViolations(page, { minImpact: "serious" })).toEqual([]);
+  await page.getByRole("main").getByRole("link", { name: "玩法指南" }).click();
+  for (const count of [0, 3, 4, 5]) {
+    await expect(page.locator(".club-guide-board use")).toHaveCount(count);
+    await page.getByRole("button", { name: "下一步" }).click();
+  }
+  await expect(page.locator(".club-guide-board .club-dim")).toHaveCount(2);
+  await expect(await scanAxeViolations(page, { minImpact: "serious" })).toEqual([]);
+  await page.getByRole("button", { name: "进入牌局" }).click();
+  await expect(page.getByRole("dialog", { name: "今晚，你来开桌？" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "开启音效" })).toBeVisible();
+  await expect(page.locator(".rr-site")).toHaveAttribute("data-reduced-motion", "true");
+  expect(mutations).toEqual([]);
 });

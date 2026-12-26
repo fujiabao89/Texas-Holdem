@@ -64,3 +64,7 @@ TEX-44 在 [create-room/](./create-room/README.md) 增加品牌首页键盘开�
 TEX-48 同步所有 IN_GAME mock Snapshot 的 inviteCode=null（betting/reconnect/animation-audio/seats/table-layout）。真实多人/赛果第二场通过已认证 HTTP 显式重开后重新准备；TEX-49 新入口尚未实现，不能把桥接 helper 当作页面验收。
 
 TEX-49 完成新产品入口：受控 [next-round](./next-round/README.md) 测试验证权限、邀请/成员状态、过期 revision、离线/踢人、并发加入与多轮隔离；real 多人旅程/赛果恢复改为直接点击“返回大厅，筹备下一局”，删除 TEX-48 的临时 HTTP 桥接。
+
+## TEX-72 桌面插画版
+
+[品牌与引导](./create-room/README.md)、[大厅](./next-round/README.md)、[牌桌](./table-layout/README.md)及[牌面](./animation-audio/README.md)按投影检查。另有[真实三人局](./real/README.md)在翻牌后刷新当前行动人并核对赛果历史，使用隔离 PostgreSQL。两个套件依次执行，避免共用 Next 开发锁。

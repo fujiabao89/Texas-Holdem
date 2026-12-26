@@ -744,7 +744,34 @@ test.describe("桌沿人数模板", () => {
           felt: ".rr-table-felt", board: ".table-board-zone", pot: "[data-pot-total]", info: ".table-center-info", dock: ".table-action-dock",
         });
         expect(found.hand!.height).toBeGreaterThan(found.back!.height * 1.5);
-        expect(found.opponent!.width).toBeLessThanOrEqual(viewport.height <= 500 || viewport.width < 640 ? 60 : 84);
+        const desktop = viewport.width >= 1024 && viewport.height > 500;
+        const compactLimit = viewport.height <= 500 || viewport.width < 640 ? 60 : 84;
+        expect(found.opponent!.width).toBeLessThanOrEqual(desktop ? 184 : compactLimit);
+        const portraits = page.locator("[data-seat] .club-portrait");
+        if (desktop) {
+          await expect(portraits).toHaveCount(count);
+          const rendered = await portraits.evaluateAll((nodes) => nodes.map((portrait) => {
+            const seat = portrait.closest("[data-seat]")!;
+            const box = portrait.getBoundingClientRect();
+            const name = seat.querySelector("[data-seat-name]")!.getBoundingClientRect();
+            return {
+              seat: seat.getAttribute("data-seat"),
+              symbol: portrait.querySelector("use")?.getAttribute("href"),
+              size: box.width,
+              height: box.height,
+              right: box.right,
+              nameLeft: name.left,
+            };
+          }));
+          for (const portrait of rendered) {
+            expect(portrait.symbol).toBe(`/images/club/avatars.svg#seat-${portrait.seat}`);
+            expect(portrait.size).toBeGreaterThanOrEqual(44);
+            expect(portrait.height).toBeCloseTo(portrait.size);
+            expect(portrait.right).toBeLessThanOrEqual(portrait.nameLeft);
+          }
+        } else {
+          await expect(portraits.first()).toBeHidden();
+        }
         expect(found.viewer!.bottom).toBeGreaterThan(found.felt!.bottom - 4);
         if (count === 2) await expect(page.locator("[data-viewer='false']")).toHaveAttribute("data-seat-slot", "0");
         const bets = await page.locator("[data-seat-bet]").evaluateAll((elements) => elements.map((element) => {

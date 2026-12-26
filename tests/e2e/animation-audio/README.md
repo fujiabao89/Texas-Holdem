@@ -40,3 +40,5 @@ F-07 补齐第三手提前到达的顺序：第三手在第一手仍阅读、第
 TEX-62 新增 256 个同序列 Snapshot 突发后的时钟/下注回归：经过真实 React、共享 Schema 和 WS 入口，后续 Event 的跟注必须使用最新 sequence，所有 pageerror 继续阻断。fixture 按 API WS 路径匹配，也支持 production build 中配置的独立服务端 Origin；只用于受控投影回归，不替代真实压力用例。
 
 TEX-48：比赛快照夹具的 inviteCode 改为 null，以符合共享 RoomSnapshotSchema；测试行为和页面实现不变。
+
+TEX-72 对扇形牌按单牌坐标检查可见角标和印刷字形，保留截图中的实际转角。PC 的 A、J、Q、K 另检查 SVG 图形已加载与两角完整，窄屏继续检查原中央字形。

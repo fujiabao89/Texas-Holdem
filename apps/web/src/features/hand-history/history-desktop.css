@@ -1,0 +1,213 @@
+@media (min-width: 1024px) {
+  .rr-history-dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+  .rr-history-backdrop {
+    background: #16150ecc;
+    opacity: 0.69;
+    backdrop-filter: blur(3px);
+  }
+  .rr-history-dialog .rr-history-panel {
+    position: relative;
+    inset: auto;
+    width: 632px;
+    height: auto;
+    max-height: 90dvh;
+    padding: 28px 32px 32px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid;
+    border-radius: 25px;
+    box-shadow: 5px 7px var(--ink);
+    animation-name: history-appear;
+  }
+  @keyframes history-appear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .rr-history-panel > header {
+    flex: none;
+    background: none;
+    padding: 0;
+    margin-bottom: 20px;
+    align-items: start;
+    border: 0;
+  }
+  .rr-history-panel header small {
+    color: #bc3416;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    margin-bottom: 7px;
+  }
+  .rr-history-panel header h2 {
+    font: 900 28px/1.2 var(--display);
+    letter-spacing: -1px;
+  }
+  .rr-history-panel button {
+    cursor: pointer;
+  }
+  .rr-history-panel button:not(.history-row) {
+    color: inherit;
+    border: 1px solid;
+    border-radius: 99px;
+    box-shadow: none;
+  }
+  .rr-history-panel button:hover {
+    background: #efe7d5;
+  }
+  .rr-history-dialog .rr-history-panel > header button {
+    display: grid;
+    place-items: center;
+    border: none;
+    min-height: 38px;
+    padding: 0;
+    width: 38px;
+    margin: -6px -10px 0 0;
+  }
+  .rr-history-panel :is(.history-scroll, .history-detail) {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 65vh;
+    border-block: 1.5px solid var(--ink);
+  }
+  .history-scroll,
+  .history-recap {
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+  .history-columns,
+  .history-summary {
+    display: grid;
+    grid-template-columns: 0.85fr 1.6fr 1.1fr 1fr 18px;
+    align-items: center;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .history-columns {
+    padding: 0 32px 10px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .history-columns span:last-child,
+  .history-summary strong {
+    text-align: right;
+  }
+  .history-scroll ol > li {
+    border-color: var(--line);
+  }
+  .history-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .history-summary {
+    font-size: 15px;
+    grid-column: 1/-1;
+  }
+  .history-row .history-winners {
+    font-weight: bold;
+    color: var(--green);
+  }
+  .history-row .history-reason {
+    color: var(--muted);
+  }
+  .history-cards {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .history-cards > span {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 37px;
+    width: 28px;
+    border: 1px solid #bdb7a8;
+    box-shadow: 0 1px #ccc4b7;
+    background: var(--light);
+    border-radius: 4px;
+    font:
+      bold 15px/1 Arial,
+      sans-serif;
+  }
+  .history-cards i {
+    font:
+      normal 17px/1 "Times New Roman",
+      serif;
+  }
+  .history-cards [data-red="true"] {
+    color: #c43010;
+  }
+  .history-selected {
+    background: var(--ink);
+    color: var(--light);
+  }
+  .history-selected p {
+    margin-right: auto;
+  }
+  .history-selected button {
+    order: 2;
+  }
+  .history-selected button:hover {
+    color: var(--ink);
+  }
+  .history-recap,
+  .history-scroll > section {
+    padding: 18px 24px 20px;
+    font-size: 14px;
+    background: var(--light);
+    overflow-wrap: anywhere;
+  }
+  .history-recap {
+    flex: 0 1 auto;
+  }
+  .history-meta > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .history-meta > div b:last-child {
+    margin-left: auto;
+  }
+  .history-meta strong {
+    display: block;
+    margin-top: 14px;
+    color: var(--green);
+  }
+  .history-meta svg {
+    display: inline;
+    margin-right: 6px;
+    vertical-align: -0.2em;
+  }
+  .history-log {
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .history-log h4 {
+    font-size: 13px;
+    color: var(--muted);
+    border-bottom: 1px dashed #bbb3a2;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+  .history-log ul {
+    gap: 0;
+  }
+  .history-log li {
+    color: var(--ink);
+    line-height: 1.85;
+  }
+  .history-log li:has(> span) {
+    display: flex;
+    justify-content: space-between;
+  }
+  .history-log li[data-me="true"] {
+    color: #b73010;
+    font-weight: 700;
+  }
+}

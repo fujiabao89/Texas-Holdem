@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { RoomSnapshot } from "@texas-holdem/protocol";
 
 import { formatMessage, message } from "../../messages/zh-CN";
+import { ClubAvatar, ClubIcon } from "../../components/club-art";
 import { primaryButton } from "./room-flows";
 import {
   isCompactDesktopTable,
@@ -62,6 +63,7 @@ export function LobbyTable(props: LobbyTableProps) {
           <div className="lobby-felt-area">
             <div className="lobby-felt" aria-hidden="true">
               <span className="lobby-felt-stitch" />
+              <span className="lobby-club-mark">{message("club.name")}<small>{message("club.eyebrow")}</small></span>
             </div>
             <div className="lobby-felt-watermark" aria-hidden="true">
               <span className="lobby-wm-suit">♠</span>
@@ -72,7 +74,7 @@ export function LobbyTable(props: LobbyTableProps) {
             <ol className="lobby-seats">
               {seats.map((player, seat) => <SeatSlot key={seat} seat={seat} wide={wide[seat]} tall={tall[seat]}>
                 {player === null
-                  ? <EmptySeat seat={seat} compact={compact} locked={locked} disabled={disabled} onSelect={() => props.onSelectSeat(seat)} />
+                  ? <EmptySeat seat={seat} seated={self.seat !== null} compact={compact} locked={locked} disabled={disabled} onSelect={() => props.onSelectSeat(seat)} />
                   : <SeatCard
                       key={`${player.playerId}:${player.ready}`}
                       player={player}
@@ -89,18 +91,27 @@ export function LobbyTable(props: LobbyTableProps) {
 
       {!locked && <div className="lobby-dock" role="group" aria-label={message("room.dockLabel")}>
         <div className="lobby-dock-secondary">
+          <span className="club-room-extra">{formatMessage("room.readyCount", { ready: readiness.ready, total: readiness.members })}</span>
           <button className="lobby-btn-outline" type="button" disabled={disabled || emptySeat === -1} onClick={() => props.onSelectSeat(emptySeat)}>{message("room.randomSeat")}</button>
           {self.seat !== null && <button className="lobby-btn-outline" type="button" disabled={disabled} onClick={() => props.onSelectSeat(null)}>{message("room.leaveSeat")}</button>}
         </div>
         <div className="lobby-dock-primary">
           <button className="lobby-ready-button" type="button" data-ready={self.ready} disabled={disabled || self.seat === null} onClick={props.onToggleReady}>
+            {!self.ready && <span className="club-room-extra" aria-hidden="true"><ClubIcon name="check" size={20} /></span>}
             {self.ready ? message("room.unready") : message("room.ready")}
           </button>
           {isHost && <button className={`${primaryButton} lobby-start-button`} type="button" disabled={!readiness.canStart || disabled} onClick={props.onStart}>{message("room.start")}</button>}
         </div>
+        <a className="club-room-extra" href="#checklist-heading">{message("room.startChecklist")}<ClubIcon name="down" size={15} /></a>
       </div>}
     </div>
-    {feedback}
+    <div className="lobby-stage-end">
+      <div className="club-room-navigation">
+        <a href="#members-heading">{message("room.members")}<ClubIcon name="down" size={16} /></a>
+        {feedback === null && <span>{message("brand.playMoney")}</span>}
+      </div>
+      {feedback}
+    </div>
   </section>;
 }
 
@@ -124,7 +135,7 @@ function SeatSlot({ seat, wide, tall, children }: { readonly seat: number; reado
   >{children}</li>;
 }
 
-function EmptySeat({ seat, compact, locked, disabled, onSelect }: { readonly seat: number; readonly compact: boolean; readonly locked: boolean; readonly disabled: boolean; readonly onSelect: () => void }) {
+function EmptySeat({ seat, seated, compact, locked, disabled, onSelect }: { readonly seat: number; readonly seated: boolean; readonly compact: boolean; readonly locked: boolean; readonly disabled: boolean; readonly onSelect: () => void }) {
   const number = <span className="lobby-empty-number" aria-hidden="true">{seat + 1}</span>;
   // P1 AI seats will extend this empty-seat entry; P0 renders no AI controls.
   if (locked) {
@@ -142,6 +153,10 @@ function EmptySeat({ seat, compact, locked, disabled, onSelect }: { readonly sea
     onClick={onSelect}
   >
     {number}
+    <span className="club-room-extra" aria-hidden="true">
+      <ClubIcon name="plus" size={28} />
+      {message(seated ? "room.changeSeat" : "room.takeSeat")}
+    </span>
     <span className="lobby-empty-copy" aria-hidden="true">
       <span className="lobby-empty-label">+ {message("room.seatJoin")}</span>
       {!compact && <span className="lobby-empty-sub">{message("room.emptySeat")}</span>}
@@ -154,13 +169,17 @@ function SeatCard({ player, self, host, stack, compact }: { readonly player: Roo
   const unreadyText = online ? message("room.notReady") : `${message("room.disconnectedMember")} · ${message("room.notReady")}`;
   return <div className="lobby-seat-card lobby-seat-feedback" data-self={self} data-ready={player.ready} data-online={online} data-compact={compact}>
     <span className="lobby-avatar" aria-hidden="true">
-      {avatarInitial(player.displayName)}
+      <span className="lobby-avatar-initial">{avatarInitial(player.displayName)}</span>
+      {player.seat !== null && <ClubAvatar seat={player.seat} className="lobby-avatar-art" />}
       <span className="lobby-presence" />
     </span>
     <span className="lobby-seat-body">
       <span className="lobby-seat-name">
         <span className="lobby-seat-name-text" title={player.displayName}>{player.displayName}</span>
-        {host && <span className="lobby-badge lobby-badge-host" title={message("room.host")}>{message("room.host")}</span>}
+        {host && <span className="lobby-badge lobby-badge-host" title={message("room.host")}>
+          <span className="club-room-extra" aria-hidden="true"><ClubIcon name="crown" size={16} /></span>
+          {message("room.host")}
+        </span>}
         {self && <span className="lobby-badge lobby-badge-self">{message("table.you")}</span>}
       </span>
       <span className="lobby-seat-stack">
@@ -174,6 +193,7 @@ function SeatCard({ player, self, host, stack, compact }: { readonly player: Roo
     {player.ready && <span className="lobby-ready-chip" role="img" aria-label={message("room.readyState")}>
       <span aria-hidden="true">✓</span>
       <span className="lobby-ready-chip-label" aria-hidden="true">{message("room.readyStamp")}</span>
+      <span className="club-room-extra" aria-hidden="true">{message("room.readyState")}</span>
     </span>}
   </div>;
 }
@@ -195,14 +215,22 @@ function LobbyPlaque({ room, actionTime, isHost, locked, inviteCode, readiness, 
     <div className="lobby-plaque-card">
       <div className="lobby-plaque-main">
         <div className="lobby-plaque-code-group">
-          <h2 id="invite-heading" className="lobby-plaque-kicker">{message("room.inviteCodeKicker")}</h2>
+          <h2 id="invite-heading" className="lobby-plaque-kicker">
+            <span className="lobby-code-mobile">{message("room.inviteCodeKicker")}</span>
+            <span className="club-room-extra"><small>{message("room.codeEyebrow")}</small>{message("room.codeLabel")}</span>
+          </h2>
           {inviteCode !== null
             ? <p className="rr-invite-code">{inviteCode}</p>
             : <p className="lobby-plaque-paused">{message(locked ? "room.invitePaused" : "room.inviteAvailable")}</p>}
         </div>
         {inviteCode !== null && <div className="lobby-plaque-copy">
-          <button className="lobby-copy-button" type="button" onClick={() => onCopy(false)}>{message("room.copyCode")}</button>
-          <button className="lobby-copy-button lobby-copy-link" type="button" onClick={() => onCopy(true)}>{message("room.copyLink")}</button>
+          <button className="lobby-copy-button" type="button" aria-label={message("room.copyCode")} title={message("room.copyCode")} onClick={() => onCopy(false)}>
+            <span className="lobby-code-mobile">{message("room.copyCode")}</span>
+            <span className="club-room-extra" aria-hidden="true"><ClubIcon name="copy" size={21} /></span>
+          </button>
+          <button className="lobby-copy-button lobby-copy-link" type="button" onClick={() => onCopy(true)}>
+            <span className="club-room-extra" aria-hidden="true"><ClubIcon name="link" size={17} /></span>{message("room.copyLink")}
+          </button>
         </div>}
       </div>
       <p className="lobby-plaque-meta">

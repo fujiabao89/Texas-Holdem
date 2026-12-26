@@ -132,13 +132,30 @@ test("TEX-38 公共牌依次到达终帧，连续摊牌各自重新呈现服务�
 
 async function expectReadableCardFaces(cards: Locator): Promise<void> {
   const problems = await cards.evaluateAll((faces) => faces.flatMap((face) => {
+    // Measure the contents in the card's coordinates. A fanned card's axis-aligned
+    // glyph boxes can overlap even when the printed rank and suit are separate.
+    const fan = face.matches("[data-seat-cards] > div > .table-card-face") ? face as HTMLElement : null;
+    const oldTransform = fan?.style.transform;
+    if (fan) fan.style.transform = "none";
     const bounds = face.getBoundingClientRect();
-    // Check rendered text bounds rather than requiring a particular card markup.
+    const errors: string[] = [];
+    const picture = face.querySelector<SVGSVGElement>(".table-card-court > svg, .table-card-ace > svg");
+    const illustrated = picture && window.matchMedia("(min-width:1024px) and (min-height:501px)").matches;
+    if (illustrated) {
+      const art = picture.querySelector("use");
+      if (!picture.getClientRects().length || !art || art.getBBox().width <= 0 || art.getBBox().height <= 0) {
+        errors.push("missing central illustration");
+      }
+    }
     const glyphs = Array.from(face.querySelectorAll("span"))
       .filter((node) => node.children.length === 0 && node.textContent?.trim())
+      .filter((node) => !(illustrated && node.matches(".table-card-court > span, .table-card-ace > span") && getComputedStyle(node).display === "none"))
       .map((node) => ({ text: node.textContent, rect: node.getBoundingClientRect() }));
-    const errors: string[] = [];
-    if (glyphs.length < 2) errors.push("missing rank or suit");
+    if (fan) fan.style.transform = oldTransform ?? "";
+    const corners = face.querySelectorAll("[data-card-corner]");
+    if (glyphs.length < 2 || (illustrated && (corners.length !== 2 || glyphs.length < 4))) {
+      errors.push("missing rank or suit");
+    }
     for (const [index, glyph] of glyphs.entries()) {
       const rect = glyph.rect;
       if (rect.width <= 0 || rect.height <= 0 || rect.left < bounds.left - 0.5 || rect.right > bounds.right + 0.5 || rect.top < bounds.top - 0.5 || rect.bottom > bounds.bottom + 0.5) {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { errorMessage, message } from "../../messages/zh-CN";
+import { ClubIcon } from "../../components/club-art";
 import { useLobbyConnection, useRoomClient } from "./room-client";
 import { useRoomMutation } from "./use-room-mutation";
 import { lobbyInviteCode, lobbyReadiness, lobbySeats, lobbyStartBlockers } from "./lobby-view";
@@ -110,7 +111,10 @@ export function LobbyPage({ roomId }: { readonly roomId: string }) {
         </span>}
       </div>
       <div className="lobby-head-metrics">
-        <span className="lobby-metric-pill">{message("room.seatCountPill")} <strong>{seatedCount}/{room.config.maxPlayers}</strong></span>
+        <span className="lobby-metric-pill">
+          <span className="club-room-extra" aria-hidden="true"><ClubIcon name="user" size={17} /></span>
+          {message("room.seatCountPill")} <strong>{seatedCount}/{room.config.maxPlayers}</strong>
+        </span>
         <span className="lobby-metric-pill">{message("room.readyCountPill")} <strong>{readiness.ready}/{readiness.members}</strong></span>
         <p aria-live="polite" className="rr-status" data-connected={connectionState === "CONNECTED"}>{connectionState === "CONNECTED" ? message("room.connected") : message("room.disconnected")}</p>
       </div>
@@ -120,7 +124,7 @@ export function LobbyPage({ roomId }: { readonly roomId: string }) {
       {room.status === "IN_GAME" && <Link className="rr-button" href={`/room/${roomId}/table`}>{message("room.enterTable")}</Link>}
       {room.status === "FINISHED" && game?.tournamentStatus === "FINISHED" && <Link className="rr-button" href={`/room/${roomId}/result/${game.tournamentId}`}>{message("result.view")}</Link>}
     </div>}
-    <div className="lobby-workspace">
+    <div className="lobby-workspace" data-locked={locked}>
       <LobbyTable
         room={room}
         self={self}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
 import type { Card, GameEventMessage } from "@texas-holdem/protocol";
 
+import { ClubIcon } from "../../components/club-art";
 import { formatMessage, message, type MessageKey } from "../../messages/zh-CN";
 import { useProjectionState } from "../../state/use-projection-state";
 import { useRoomClient } from "../lobby/room-client";
@@ -29,7 +30,7 @@ const stageNameKey: Record<TimelineStage, MessageKey> = {
  * mounted and offer a local retry.
  */
 export function HandHistoryDrawer({ roomId, tournamentId, onClose, playerNames }: { readonly roomId: string; readonly tournamentId: string; readonly onClose: () => void; readonly playerNames?: ReadonlyMap<string, string> }) {
-  const { http, projection } = useRoomClient();
+  const { http, projection, tokens } = useRoomClient();
   const state = useProjectionState(projection);
   const [list, dispatchList] = useReducer(reduceHandHistoryList, initialListState);
   const [detail, dispatchDetail] = useReducer(reduceHandHistoryDetail, initialDetailState);
@@ -88,17 +89,25 @@ export function HandHistoryDrawer({ roomId, tournamentId, onClose, playerNames }
     })();
   };
 
+  const viewerId = tokens.getPlayerId(roomId);
+  const selected = list.items.find((item) => item.handId === detail.handId);
   const detailHandNumber = detail.detail === null ? null : handNumberOf(detail.detail.events);
 
   return <dialog ref={dialogRef} className="rr-history-dialog" aria-label={message("history.title")} onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <button aria-hidden="true" className="rr-history-backdrop absolute inset-0 h-full w-full cursor-default" onClick={onClose} tabIndex={-1} type="button" />
     <section aria-label={message("history.title")} className="rr-history-panel absolute inset-y-0 right-0 flex h-full w-full flex-col shadow-2xl sm:w-[440px]">
       <header className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
-        <h2 className="text-lg font-bold">{message("history.title")}</h2>
-        <button className="min-h-11 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50" onClick={onClose} ref={closeButtonRef} type="button">{message("history.close")}</button>
+        <div>
+          <small className="hidden lg:block">{message("history.kicker")}</small>
+          <h2 className="text-lg font-bold">{message("history.title")}</h2>
+        </div>
+        <button className="min-h-11 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50" onClick={onClose} ref={closeButtonRef} type="button" aria-label={message("history.close")}><span className="lg:hidden">{message("history.close")}</span><ClubIcon className="hidden lg:block" name="x" /></button>
       </header>
-      {detail.status === "IDLE" ? (
-        <div className="flex-1 overflow-y-auto" onScroll={(event) => {
+      {detail.status === "IDLE" && list.items.length > 0 && <div aria-hidden="true" className="history-columns hidden">
+        <span>{message("history.handColumn")}</span><span>{message("history.entries.streetCards")}</span>
+        <span>{message("history.blindsColumn")}</span><span>{message("history.potColumn")}</span>
+      </div>}
+        <div hidden={detail.status !== "IDLE"} className="history-scroll flex-1 overflow-y-auto" onScroll={(event) => {
           const element = event.currentTarget;
           if (element.scrollTop + element.clientHeight >= element.scrollHeight - 48) loadMore();
         }}>
@@ -106,7 +115,7 @@ export function HandHistoryDrawer({ roomId, tournamentId, onClose, playerNames }
             <section aria-labelledby="current-hand-heading" className="border-b border-neutral-200 bg-emerald-50/60 p-4">
               <h3 className="text-sm font-semibold text-emerald-900" id="current-hand-heading">{message("history.currentHand")}</h3>
               <p className="mt-0.5 text-xs text-emerald-800">{message("history.currentHandHint")}</p>
-              <Timeline stages={buildHandTimeline(state.currentHandEvents)} lookup={lookup} />
+              <Timeline viewerId={viewerId} stages={buildHandTimeline(state.currentHandEvents)} lookup={lookup} />
             </section>
           )}
           {list.status === "LOADING" && <p aria-live="polite" className="p-4 text-sm text-slate-600">{message("history.loading")}</p>}
@@ -118,19 +127,25 @@ export function HandHistoryDrawer({ roomId, tournamentId, onClose, playerNames }
           {list.status === "READY" && <ol className="divide-y divide-neutral-100">{list.items.map((item) => <HandHistoryListRow item={item} key={item.handId} lookup={lookup} onSelect={() => select(item.handId)} />)}</ol>}
           {list.loadingMore && <p aria-live="polite" className="p-3 text-sm text-slate-600">{message("history.loadingMore")}</p>}
         </div>
-      ) : (
-        <div className="flex flex-1 flex-col overflow-hidden">
+      {detail.status !== "IDLE" && (
+        <div className="history-detail flex flex-1 flex-col overflow-hidden">
           {detail.status === "FAILED" ? <div className="grid gap-2 p-4">
             <p className="text-sm text-red-800" role="alert">{message("history.detailLoadFailed")}</p>
             <button className="w-fit min-h-11 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50" onClick={() => detail.handId !== null && select(detail.handId)} type="button">{message("history.retry")}</button>
             <button className="w-fit min-h-11 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50" onClick={() => dispatchDetail({ type: "CLOSE" })} type="button">{message("history.backToList")}</button>
           </div> : detail.detail === null ? <p aria-live="polite" className="p-4 text-sm text-slate-600">{message("history.loading")}</p> : (
             <>
-              <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-2">
+              <div className="history-selected flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-2">
                 <button className="min-h-11 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium shadow-sm hover:bg-slate-50" onClick={() => dispatchDetail({ type: "CLOSE" })} type="button">{message("history.backToList")}</button>
                 {detailHandNumber !== null && <p className="text-sm font-semibold">{formatMessage("history.handNumber", { number: detailHandNumber })}</p>}
               </div>
-              <div className="flex-1 overflow-y-auto p-4"><Timeline stages={buildHandTimeline(detail.detail.events)} lookup={lookup} /></div>
+              <div role="region" aria-label={message("history.title")} tabIndex={0} className="history-recap flex-1 overflow-y-auto p-4">
+                {selected && <div className="history-meta hidden lg:block">
+                  <div>{selected.communityCards.length > 0 && <><b>{message("history.entries.streetCards")}</b><MiniCards cards={selected.communityCards} /></>}
+                    <b>{formatMessage("history.potTotal", {amount: numberFormat.format(selected.potTotal)})}</b></div>
+                  <strong><ClubIcon name="crown" size={17} />{message("history.winner")}：{selected.winnerPlayerIds.map(lookup).join("、")}</strong>
+                </div>}
+                <Timeline viewerId={viewerId} stages={buildHandTimeline(detail.detail.events)} lookup={lookup} /></div>
             </>
           )}
         </div>
@@ -139,28 +154,53 @@ export function HandHistoryDrawer({ roomId, tournamentId, onClose, playerNames }
   </dialog>;
 }
 
+function MiniCards({ cards }: { readonly cards: readonly Card[] }) {
+  const suits = { SPADES: "♠", CLUBS: "♣", HEARTS: "♥", DIAMONDS: "♦" };
+  return <span className="history-cards">{cards.map(card => (
+    <span key={card.rank+card.suit} data-red={card.suit === "HEARTS" || card.suit === "DIAMONDS"} title={cardLabel(card)}>
+      {card.rank}<i>{suits[card.suit]}</i>
+    </span>
+  ))}</span>;
+}
+
+function endReasonLabel(reason: string): string {
+  switch (reason) {
+    case "ALL_FOLDED": return message("history.foldWin");
+    case "SHOWDOWN": return message("history.stages.SHOWDOWN");
+    case "ABANDONED": return message("history.abandoned");
+    default: return reason;
+  }
+}
+
 function HandHistoryListRow({ item, lookup, onSelect }: { readonly item: HandHistoryItem; readonly lookup: (playerId: string) => string; readonly onSelect: () => void }) {
   return <li>
-    <button className="grid w-full gap-1 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px]" onClick={onSelect} type="button">
-      <span className="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">
+    <button className="history-row grid w-full gap-1 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px]" onClick={onSelect} type="button">
+      <span className="history-summary hidden" aria-hidden="true">
+        <b>{formatMessage("history.handNumber", {number: item.handNumber})}</b>
+        {item.communityCards.length ? <MiniCards cards={item.communityCards}/> : <span>—</span>}
+        <span>{numberFormat.format(item.smallBlind)}/{numberFormat.format(item.bigBlind)}</span>
+        <strong>{numberFormat.format(item.potTotal)}</strong>
+        <ClubIcon name="down" size={18}/>
+      </span>
+      <span className="lg:sr-only flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">
         {formatMessage("history.handNumber", { number: item.handNumber })}
         <span className="text-xs font-normal text-slate-500">{dateTimeFormat.format(item.endedAt)}</span>
       </span>
-      <span className="text-sm text-slate-700">{formatMessage("history.blinds", { small: item.smallBlind, big: item.bigBlind })} · {formatMessage("history.potTotal", { amount: numberFormat.format(item.potTotal) })}</span>
-      {item.communityCards.length > 0 && <span className="text-sm text-slate-700">{message("history.entries.streetCards")}：{item.communityCards.map(cardLabel).join("、")}</span>}
-      <span className="text-sm text-slate-700">{message("history.winner")}：{item.winnerPlayerIds.map(lookup).join("、")}</span>
-      <span className="text-xs text-slate-500">{message("history.endReason")}：{item.endReason}</span>
+      <span className="lg:sr-only text-sm text-slate-700">{formatMessage("history.blinds", { small: item.smallBlind, big: item.bigBlind })} · {formatMessage("history.potTotal", { amount: numberFormat.format(item.potTotal) })}</span>
+      {item.communityCards.length > 0 && <span className="lg:sr-only text-sm text-slate-700">{message("history.entries.streetCards")}：{item.communityCards.map(cardLabel).join("、")}</span>}
+      <span className="history-winners text-sm text-slate-700">{message("history.winner")}：{item.winnerPlayerIds.map(lookup).join("、")}</span>
+      <span className="history-reason text-xs text-slate-500"><span className="hidden lg:inline">{dateTimeFormat.format(item.endedAt)} · </span>{message("history.endReason")}：{endReasonLabel(item.endReason)}</span>
     </button>
   </li>;
 }
 
-function Timeline({ stages, lookup }: { readonly stages: readonly StageView[]; readonly lookup: (playerId: string) => string }) {
+function Timeline({ stages, lookup, viewerId }: { readonly viewerId: string | null; readonly stages: readonly StageView[]; readonly lookup: (playerId: string) => string }) {
   if (stages.length === 0) return null;
-  return <div className="mt-2 grid gap-3">
+  return <div className="history-log mt-2 grid gap-3">
     {stages.map((stage) => <section aria-label={message(stageNameKey[stage.stage])} key={stage.stage}>
       <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">{message(stageNameKey[stage.stage])}</h4>
       <ul className="mt-1 grid gap-1">
-        {stage.entries.map((entry, index) => <li className="text-sm text-slate-800" key={index}><TimelineText entry={entry} lookup={lookup} /></li>)}
+        {stage.entries.map((entry, index) => <li className="text-sm text-slate-800" data-me={"playerId" in entry && entry.playerId === viewerId} key={index}><TimelineText entry={entry} lookup={lookup} /></li>)}
       </ul>
     </section>)}
   </div>;
@@ -183,7 +223,7 @@ const blindKey: Record<"SMALL_BLIND" | "BIG_BLIND" | "ANTE", MessageKey> = {
 };
 
 function TimelineText({ entry, lookup }: { readonly entry: TimelineEntry; readonly lookup: (playerId: string) => string }) {
-  const seat = (position: number) => formatMessage("history.seatOf", { seat: position });
+  const seat = (position: number) => formatMessage("history.seatOf", { seat: position + 1 });
   switch (entry.kind) {
     case "HAND_START": return <>{formatMessage("history.entries.handStart", { number: entry.handNumber, dealer: entry.dealerSeat + 1 })}</>;
     case "BLIND": return <>{lookup(entry.playerId)}（{seat(entry.seat)}）· {formatMessage(blindKey[entry.blindType], { amount: numberFormat.format(entry.amount) })}，{message("table.streetBet")} {numberFormat.format(entry.betTo)}</>;
@@ -191,7 +231,7 @@ function TimelineText({ entry, lookup }: { readonly entry: TimelineEntry; readon
     case "STREET_CARDS": return <>{message("history.entries.streetCards")}：{entry.cards.map(cardLabel).join("、")}</>;
     case "ACTION": {
       const amount = entry.action.type === "RAISE" || entry.action.type === "ALL_IN" ? entry.action.betTo : entry.action.amount;
-      return <>{lookup(entry.playerId)}（{seat(entry.seat)}）：{amount === null ? message(actionKey[entry.action.type]) : formatMessage(actionKey[entry.action.type], { amount: numberFormat.format(amount) })}</>;
+      return <><span>{lookup(entry.playerId)}（{seat(entry.seat)}）</span><span> {amount === null ? message(actionKey[entry.action.type]) : formatMessage(actionKey[entry.action.type], { amount: numberFormat.format(amount) })}</span></>;
     }
     case "REVEAL": return <>{lookup(entry.playerId)}（{seat(entry.seat)}）{message("history.entries.reveal")}：{entry.cards.map(cardLabel).join("、")}，{formatMessage("history.entries.handRank", { label: entry.handRankLabel })}</>;
     case "UNCALLED_RETURN": return <>{lookup(entry.playerId)}（{seat(entry.seat)}）· {formatMessage("history.entries.uncalledReturn", { amount: numberFormat.format(entry.amount) })}</>;
